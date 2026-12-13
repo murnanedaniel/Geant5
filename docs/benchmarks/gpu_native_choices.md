@@ -80,6 +80,7 @@ The next table uses fresh input preparation.
 | :--- | :--- | :--- |
 | Longer sparse tail or lower photon carry threshold | 10.220 and 10.259 versus 10.210 with staged writes | 63118056 |
 | Cooperative grid with common samplers | 12.075 versus columnar output at 10.116 on a separate allocation | 63118533, 63117850 |
+| Repeat with serial setup | Both grids beat their common graph control at 13.985. The better grid still took 12.014 versus 9.735 on the earlier schedule. | 63124950, 63119219 |
 | Map the final group to host memory | 12.808, followed by the failed burst retry | 63118785, 63120379 |
 | Limit registers for higher occupancy | 10.620 and 10.575 versus 10.438 with overlap alone | 63119939 |
 | Separate irregular charged crossings | Only 1.98% went to the second kernel. Cost 9.821 versus 9.735 in the earlier run. | 63120500, 63119219 |

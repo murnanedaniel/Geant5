@@ -6251,3 +6251,26 @@ original assignment. There is no comparison of digests
 across different groupings. Overlapping grouping with
 transport and using the mailbox took 9.575 ms per event
 versus 9.502 for its own control.
+
+## Cooperative schedules with identical samplers
+
+[Job 63124950](https://github.com/murnanedaniel/Geant5/blob/2cec23869b2f0b580bc1069acc0b4b98bdcc92f8/results/gpu-native-2026-12-13/63124950/series.csv)
+ran the ordinary graph and both cooperative schedules
+with the shared sampler from build 63124355. All three
+completed the preflight. The graph also matched the
+[original photon control](https://github.com/murnanedaniel/Geant5/blob/7c38cd8cb991234d74bfaf168c88b7d75c012d63/results/gpu-native-2026-12-13/63124950-grid0/against-63119219.json)
+on all 20 group receipts. Both the [staged grid](https://github.com/murnanedaniel/Geant5/blob/e3a956b4491f6058d6e0d21d513824cdab4f857d/results/gpu-native-2026-12-13/63124950-grid1/against-63124950-grid0.json)
+and the [fused grid](https://github.com/murnanedaniel/Geant5/blob/2cec23869b2f0b580bc1069acc0b4b98bdcc92f8/results/gpu-native-2026-12-13/63124950-grid2/against-63124950-grid0.json)
+matched their own graph control.
+
+| Job 63124950, 512 events | One pass, ms/event | Four passes, ms/event |
+| :--- | ---: | ---: |
+| Ordinary graph with shared sampler | 13.985 | 13.991 |
+| Cooperative, staged navigation | 12.014 | 12.007 |
+| Cooperative, fused navigation | 13.192 | 13.222 |
+
+Both schedules improved on the matched control, contrary
+to my prediction. Staged navigation saved 14.1% on one
+pass. Its 12.014 ms was still above the 9.735 ms of
+job 63119219 on the same events. This comparison across
+builds includes changes in compiler output.
