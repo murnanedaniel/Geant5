@@ -13,7 +13,7 @@ PROFILE = '0386e724d918bc1d826ca4a6bd7339aef66ec5f1'
 JOBS = {'readers', 'search', 'search_check', 'long', 'long_compare', 'long_check',
         'affinity', 'identical', 'live_schedule', 'primary', 'services'}
 SUFFIXES = {'.sh', '.py', '.sbatch', '.env'}
-FILES = ['bench/gpu/random.hh', 'bench/gpu/ceiling/tables.h', 'bench/gpu/native', 'bench/gpu/shower', 'bench/gpu/exact',
+FILES = ['bench/gpu/random.hh', 'bench/gpu/ceiling/tables.h', 'bench/gpu/ceiling/physics.cuh', 'bench/gpu/native', 'bench/gpu/shower', 'bench/gpu/exact',
          'bench/gate', 'bench/jobs/env_perlmutter.sh', 'bench/jobs/node_setup.sh',
          'stack']
 
