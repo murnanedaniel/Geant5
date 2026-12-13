@@ -32,6 +32,9 @@ struct Counters : Energy {
   int held;
 #ifdef G5_BUFFER
   int carry;
+#ifdef G5_APPEND
+  int read,write;
+#endif
 #endif
 #endif
   int iteration,failed,hit,end,back,children,dropped,late,nuclear,vacancies,returned,escaped,cell,peak,recoil;
@@ -85,6 +88,9 @@ struct Device {
 #endif
 #ifdef G5_STAGE
   bool planes;
+#ifdef G5_APPEND
+  bool append;
+#endif
   Crossing* boundaries;
 #endif
 #endif
@@ -157,7 +163,11 @@ __device__ inline void send(Device& d,int which,const Particle& p,unsigned zero=
 #ifdef G5_SORT
     indexPhoton(d,which,k,p);
 #endif
+#ifdef G5_APPEND
+    d.q[d.c->write].photon[k]=p;
+#else
     q.photon[k]=p;
+#endif
   } else {
     if (p.id.pdg!=11 && p.id.pdg!=-11) { fail(d.c,32768); return; }
     int k=reserve(&n.charged);
@@ -336,6 +346,11 @@ __global__ void beginWave(Device d) {
     c->peak=max(c->peak,n.charged+n.photon);
 #ifdef G5_BUFFER
     c->carry=n.charged>=8192 && n.photon<d.threshold ? n.photon : 0;
+#ifdef G5_APPEND
+    c->read=c->write;
+    // No consumer reads the current photon queue in a deferred wave.
+    if (!d.append || !c->carry) c->write^=1;
+#endif
     target.photon=c->carry;
     n.photon-=c->carry;
 #endif
@@ -348,6 +363,9 @@ __global__ void scatter(Device d) {
   if (d.c->failed) return;
 #ifdef G5_BUFFER
   for (int i=blockIdx.x*blockDim.x+threadIdx.x;i<d.c->carry;i+=blockDim.x*gridDim.x) {
+#ifdef G5_APPEND
+    if (d.append) break;
+#endif
     d.q[1-j].photon[i]=d.q[j].photon[i];
 #ifdef G5_SORT
     indexPhoton(d,1-j,i,d.q[j].photon[i]);
@@ -440,6 +458,13 @@ __device__ inline bool defer(Device d,int photons,int retry) {
   return photons>0 && d.c->held+retry<limit;
 }
 #endif
+__device__ inline Particle* photonInput(Device d,int j) {
+#ifdef G5_APPEND
+  return d.q[d.c->read].photon;
+#else
+  return d.q[j].photon;
+#endif
+}
 template<bool Retry> __global__ void rays(Device d) {
   int j=d.c->iteration&1;
   Work w=d.flights;
@@ -455,7 +480,7 @@ template<bool Retry> __global__ void rays(Device d) {
     if (defer(d,photons,n)) {
       for (int k=blockIdx.x*blockDim.x+threadIdx.x;k<n;k+=blockDim.x*gridDim.x) {
         int i=w.order[bins*w.pitch+k];
-        d.pending[d.c->held+k]=d.q[j].photon[i];
+        d.pending[d.c->held+k]=photonInput(d,j)[i];
 #ifdef G5_RESUME
         if (d.resume) d.paused[d.c->held+k]=w.stop[i];
 #endif
@@ -477,7 +502,7 @@ template<bool Retry> __global__ void rays(Device d) {
       if (k>=w.sizes[bins]) {
         int index=k-w.sizes[bins];
         i=photons+index;
-        d.q[j].photon[i]=d.pending[index];
+        photonInput(d,j)[i]=d.pending[index];
 #ifdef G5_RESUME
         if (d.resume) w.stop[i]=d.paused[index];
 #endif
@@ -485,12 +510,12 @@ template<bool Retry> __global__ void rays(Device d) {
 #endif
       i=w.order[bins*w.pitch+k];
     }
-    auto ray=getRay(d.q[j].photon[i]);
+    auto ray=getRay(photonInput(d,j)[i]);
     const Stop* saved=nullptr;
 #ifdef G5_RESUME
     if (Retry && d.resume) saved=w.stop+i;
 #endif
-    enqueue(w,i,fly<false,!Retry>(d.db,ray,&d.c->failed,d.q[j].photon[i].depth[0],search,saved));
+    enqueue(w,i,fly<false,!Retry>(d.db,ray,&d.c->failed,photonInput(d,j)[i].depth[0],search,saved));
   }
 }
 template<int K> __global__ void collide(Device d) {
@@ -499,7 +524,7 @@ template<int K> __global__ void collide(Device d) {
   if (d.c->failed) return;
   for (int k=blockIdx.x*blockDim.x+threadIdx.x;k<w.sizes[K];k+=blockDim.x*gridDim.x) {
     int i=w.order[K*w.pitch+k];
-    auto p=d.q[j].photon[i];
+    auto p=photonInput(d,j)[i];
     auto s=w.stop[i];
     auto r=finish<K>(d.db.model,getRay(p),s);
     r.next.id=p.id;

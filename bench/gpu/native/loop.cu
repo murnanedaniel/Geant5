@@ -188,9 +188,16 @@ void run(fs::path root,fs::path input,fs::path activation,int rank) {
   d.threshold=131072;
   d.tail=4;
 #elif defined(G5_STAGE)
+#ifdef G5_APPEND
+  d.planes=true;
+  d.boundaries=crossing;
+  d.append=pass>0;
+  d.threshold=pass<2 ? 131072 : pass==2 ? 262144 : 524288;
+#else
   d.planes=pass&1;
   d.boundaries=pass>=2 ? crossing : nullptr;
   d.threshold=131072;
+#endif
   d.tail=4;
 #elif defined(G5_SORT)
   d.order=pass;

@@ -82,9 +82,16 @@ void profile(fs::path root,fs::path input,fs::path active,int rank) {
   d.db.optical=rank;
   d.threshold=131072;
 #elif defined(G5_STAGE)
+#ifdef G5_APPEND
+  d.planes=true;
+  d.boundaries=allocate<Crossing>(slots);
+  d.append=rank>0;
+  d.threshold=rank<2 ? 131072 : rank==2 ? 262144 : 524288;
+#else
   d.planes=rank&1;
   d.boundaries=rank>=2 ? allocate<Crossing>(slots) : nullptr;
   d.threshold=131072;
+#endif
 #elif defined(G5_SORT)
   d.order=rank==3 ? 4 : rank;
   d.threshold=0;
