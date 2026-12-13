@@ -187,3 +187,14 @@ the photon check job in that order. The latter three are
   until the last reader returns. The control disables pairing
   within the same binary. Use `dual_check.sbatch` for the event
   counts, ownership and EDM4hep comparison.
+
+Once the gate and independent derivative checks have finished,
+`harvest.py ASTRA PRODUCTION GATE FIRST_RUN DEST` assembles the
+small record of the four 256-event files. Give it the Astra
+directory, simulation and gate job numbers, the first file
+number and the destination results directory. It creates a new
+subdirectory and refuses to overwrite an existing decision.
+It verifies the sample, every live event key, direct contribution
+counts, manifests and independent errors before drawing the
+intervals and recording the power projection. The physics verdict
+is recorded even if the independent comparison is a failure.
