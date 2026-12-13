@@ -3088,3 +3088,38 @@ The device comparison still times all uploads. The 20-pass clock
 measures a stream at fixed input. It cannot measure new generator
 events, the next Geant4 action or host decoding. Do not add
 unmeasured host throughput to either clock.
+
+## First sustained timing below 9.3 ms on distinct input events
+
+Job 63111467 delivered every hit, end, birth and hand-back in
+9.231 ms per event over twenty passes with reduced queries.
+The single-pass clock was 11.415 ms and the five-pass clock
+was 9.538 ms. All 28 keyed comparisons in that executable
+passed for each configuration. The four partition digests differ
+from job 63110285. They agree between the two configurations of
+job 63111467. This timing result cannot qualify a different build.
+
+### Replication and sensitivity to the two queries
+
+Use the same executable as job 63111467 on another allocation.
+Repeat the winning setting first and test only the redundant
+electromagnetic queries second, leaving the generic clearance
+calculation in that second setting. I expect a long-stream median
+between 9.1 and 9.5 ms per event for the first configuration and
+a smaller speedup for the second. Keep the same event keys, group
+sizes, preflight, latency limits and timing definitions. Require
+all partition digests and record counts to match job 63111467.
+
+### Matched live sweep with suspension bookkeeping
+
+Build a second reader around the two-workspace device library
+used in job 63109514. Enable full-truth reason retention across
+suspensions. Use the same 128-event input and seeds with 8,
+16 and 32 CPU threads per card. Run Celeritas on the same allocation
+at each count. No event changes cards. The slowest host process
+sets the wall time. I expect more than 125 ms per event for native
+at 16 threads per card and 95 to 150 ms at 32 threads. The primary
+question is how much more host concurrency helps. Require complete
+event and library records and compare native collections and raw
+contributions across worker counts. No timing can establish physics
+acceptance.
