@@ -18,8 +18,14 @@ export G5_PLUGIN_PATH=$lib/celeritas_gn/lib:$lib/vecgeom2/lib:$cuda/cuda/12.9/li
 bank=$A/p3-input-${1:?input job}/roots.bin
 sha256sum "$bank" "$lib/celeritas_gn/lib/libCelerPhysics.so" "$T/libGeant5Bench.so" >"$O/inputs"
 git -C "$W/wp5/src/celeritas_gn" rev-parse HEAD >>"$O/inputs"
-cp "$bank" /tmp/g5-native.bank
-cmp "$bank" /tmp/g5-native.bank
+events=4
+if [[ ${3:-} == warm ]]; then
+  events=24
+  python3 bench/gpu/native/stage_bank.py "$bank" /tmp/g5-native.bank
+else
+  cp "$bank" /tmp/g5-native.bank
+  cmp "$bank" /tmp/g5-native.bank
+fi
 echo "$G5_GIT_COMMIT" > "$O/version"
 nvidia-smi -L
 pids=()
@@ -31,7 +37,7 @@ for i in 0 1 2 3; do
     if [[ ${2:-field} != default ]]; then export G5_RUN_ENV="$G5_RUN_ENV G5_CELER_GAMMA_NUCLEAR=1"; fi
     if [[ ${2:-field} == straight ]]; then export G5_RUN_ENV="$G5_RUN_ENV G5_CELER_NO_FIELD=1"; fi
     inimage python3 "$G5_REPO_DIR/stack/ddsim_golden.py" --output "$PWD/edm4hep.root" --bench-json "$PWD/bench.json" \
-      --em-source /tmp/g5-native.bank --em-source-first "$((4*i))" --gun geantino --events 4 --threads 4 \
+      --em-source /tmp/g5-native.bank --em-source-first "$((events*i))" --gun geantino --events "$events" --threads 4 \
       --seed "$((73001+i))" --late-limit 25.5 --late-finish hit --readout-window 25 \
       --em-settings deep_eb=0.3,deep_ee=0.3,deep_hb=0.3,deep_he=0.3 \
       --celeritas --celer-max-tracks 262144 --celer-init-capacity 4194304 \
