@@ -1,0 +1,68 @@
+{
+  "clock": {
+    "engine": "native",
+    "events": 512,
+    "threads": 32,
+    "ms_per_event": 111.79321679685472,
+    "startup_through_exit_ms_per_event": 223.92009510351562,
+    "cpu_ms_per_event": 11098.080861328124,
+    "first": [
+      70751.894856,
+      70751.882314,
+      70751.883023,
+      70751.881682
+    ],
+    "last": [
+      70809.119809,
+      70808.772496,
+      70805.645779,
+      70808.408724
+    ]
+  },
+  "coverage": {
+    "EXPORT_owners": 4,
+    "TABLES_owners": 4,
+    "events": 512,
+    "async_writes": 0
+  },
+  "worker_ms": {
+    "EXPORT_plan_ms": {
+      "median": 0.0003,
+      "maximum": 54.464847
+    },
+    "EXPORT_replay_ms": {
+      "median": 55.606361,
+      "maximum": 97.061181
+    },
+    "EXPORT_shadow_ms": {
+      "median": 52.4611255,
+      "maximum": 64.899289
+    },
+    "EXPORT_total_ms": {
+      "median": 163.211908,
+      "maximum": 8257.463005
+    },
+    "TABLES_table_ms": {
+      "median": 52.277865,
+      "maximum": 162.206618
+    },
+    "TABLES_service_ms": {
+      "median": 0.068733,
+      "maximum": 8010.570854
+    },
+    "END_drain_ms": {
+      "median": 101.969468,
+      "maximum": 1548.046201
+    },
+    "END_release_ms": {
+      "median": 2.9117895,
+      "maximum": 8.70083
+    }
+  },
+  "branches": {
+    "tracks": 117348494,
+    "packets": 431231833,
+    "births": 196637685,
+    "events": 512
+  }
+}

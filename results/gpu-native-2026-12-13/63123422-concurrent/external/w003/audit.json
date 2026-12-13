@@ -1,0 +1,20 @@
+{
+  "engine": "external",
+  "run": 1038,
+  "readout": {
+    "tracker_hits_in": 1116002,
+    "tracker_hits_out": 1114233,
+    "stopped": 1500085,
+    "born_late": 130751,
+    "events": 128,
+    "particles": 400650,
+    "links_with_checked_id": 33394081,
+    "parents": 643921,
+    "daughters": 643921,
+    "cells": 4728576,
+    "contributions": 30992006,
+    "tracker_and_muon_hits": 1114233
+  },
+  "failures": [],
+  "external_identical": 128
+}
