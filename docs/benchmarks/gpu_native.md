@@ -762,3 +762,36 @@ timing. I predict 9.4 ms per event with delivery to host memory,
 range 8 to 12 ms, and at least 3.5 times the single-device throughput.
 This measures transport to the return queue. Remaining Geant4 work
 will be reported separately.
+
+### Persistent photon buffer
+
+In job 63104775 (build 63104773) the direct queue stayed in place
+until the next photon launch. In diagnostic pass zero, queue setup
+dropped from 2.27 ms on rank zero to 0.19 ms on rank one per event
+on one A100. All 32 output comparisons matched.
+
+| Job 63104775, photon batch | Device ms/event, ideal | Wall ms/event, slowest rank |
+| :--- | ---: | ---: |
+| Copy, 131,072 | 9.05 | 9.90 |
+| Append, 131,072 | 8.54 | 9.38 |
+| Append, 262,144 | 8.25 | 9.08 |
+| Append, 524,288 | 8.23 | 9.06 |
+
+The last row is a projected rate from concurrent copies of one
+bank. It includes transfers and stops before Geant4 resolves the
+hand-backs. The synchronized clock specified above uses the earlier
+131,072 threshold and includes interpolation reuse. Also repeat
+it at the larger thresholds. I predict at least one of those will
+deliver the output to host memory within 9.3 ms per event.
+
+### Parallel live control
+
+Use the indexed, compact callback route with four CPU threads per
+GPU. Compare the same repeated bank and concurrency as Celeritas
+job 63104018. Use Geant4's event number for the stream key so that
+a worker thread cannot affect the choice of stream. Compare with
+one thread per GPU on the same native build. Preserve every
+callback that can affect the readout or truth record. I expect a
+full native clock of 400 ms per event, range 250 to 700 ms with
+four threads. Use a 32 GB device limit and fail on any overflow.
+The new executable will need its own physics check.
