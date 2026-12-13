@@ -1,0 +1,199 @@
+#include "output.cuh"
+#include <chrono>
+#include <iomanip>
+#include <cstring>
+#include <unordered_set>
+
+namespace odd {
+using Clock=std::chrono::steady_clock;
+double ms(Clock::time_point a) { return std::chrono::duration<double,std::milli>(Clock::now()-a).count(); }
+
+Device allocateDevice(fs::path root,fs::path activation) {
+  Device d{};
+  d.db=init(root);
+  std::ifstream file(root/"geo-63090933/geometry.bin",std::ios::binary);
+  Header h=take<Header>(file,1)[0];
+  auto nodes=take<Node>(file,h.nodes);
+  std::map<int,std::string> materials;
+  std::ifstream name(root/"geo-63090933/geometry.bin.materials");
+  std::string label;
+  int id,present,fluo,active;
+  while (name>>id>>label) materials[id]=label;
+  std::map<int,int> switches;
+  std::ifstream atoms(activation);
+  while (atoms>>id>>label>>present>>fluo>>active) {
+    require(materials.at(id)==label,"atomic material mapping");
+    switches[id]=present && fluo && active;
+    std::cout<<"element_response "<<id<<" "<<label<<" "<<switches[id]<<std::endl;
+  }
+  require(switches.size()==materials.size(),"activation missing");
+  std::vector<int> enabled;
+  for (auto& n:nodes) enabled.push_back(switches.at(n.couple));
+  d.active=upload(enabled);
+  d.c=allocate<Counters>(1);
+  d.flights={allocate<Stop>(slots),allocate<int>((bins+1)*slots),allocate<int>(bins+1),slots};
+  for (auto& q:d.q) q={allocate<Start>(slots),allocate<Particle>(slots),allocate<int2>(slots)};
+  d.perm=allocate<int>(slots); d.start=allocate<int>(groups);
+  d.hits=allocate<Contribution>(maxHits);
+  d.ends=allocate<End>(maxEnds);
+  d.back=allocate<ReturnState>(maxReturns);
+  return d;
+}
+
+std::vector<Particle> bank(fs::path source,int rank) {
+  std::ifstream file(source,std::ios::binary);
+  auto header=take<std::int64_t>(file,18);
+  require(header[0]==16 && header[1]==0 && header.back()==576530,"bank size");
+  int begin=header[1+4*rank],end=header[5+4*rank];
+  file.seekg(18*8+sizeof(Bank)*begin);
+  auto raw=take<Bank>(file,end-begin);
+  std::vector<Particle> staged;
+  for (auto& b:raw) {
+    require(b.event>=4*rank && b.event<4*rank+4 && b.energy>0,"event or energy");
+    Particle p{};
+    p.id={unsigned(b.event),unsigned(b.track),unsigned(b.parent),unsigned(b.track),b.pdg,b.type*1000+b.subtype};
+    p.position=b.pos;
+    double r=std::sqrt(double(b.x)*b.x+double(b.y)*b.y+double(b.z)*b.z);
+    require(std::abs(r-1)<1.e-6 && isfinite(b.time+dot(b.pos,b.pos)),"invalid bank");
+    p.direction={b.x/r,b.y/r,b.z/r};
+    p.timeNs=b.time; p.kineticMeV=b.energy; p.weight=b.weight;
+    p.placement=askHost; p.boundary=(b.flag&3)==1;
+    p.rangeFactor=0.04;
+    p.firstScatter=true;
+    for (auto& t:p.depth) t=-1;
+    for (auto& c:p.cache) c={farAway,0.,-1};
+    staged.push_back(p);
+  }
+  return staged;
+}
+template<class T> struct Pinned {
+  T* ptr;
+  std::size_t size;
+  explicit Pinned(std::size_t n):size(n) { check(cudaMallocHost(&ptr,n*sizeof(T))); }
+  ~Pinned() { cudaFreeHost(ptr); }
+  void pull(const T* src,int count,cudaStream_t stream) {
+    require(count>=0 && count<=size,"capacity");
+    if (count) check(cudaMemcpyAsync(ptr,src,count*sizeof(T),cudaMemcpyDeviceToHost,stream));
+  }
+};
+struct ClockSet {
+  cudaEvent_t e[5];
+  ClockSet() { for (auto& v:e) check(cudaEventCreate(&v)); }
+  void mark(int k,cudaStream_t s) { check(cudaEventRecord(e[k],s)); }
+  float between(int a,int b) {
+    float result;
+    check(cudaEventElapsedTime(&result,e[a],e[b]));
+    return result;
+  }
+};
+
+void run(fs::path root,fs::path input,fs::path activation,int rank) {
+  auto states=bank(input,rank);
+  int n=states.size();
+  auto d=allocateDevice(root,activation);
+  Output output;
+  output.init();
+  auto* start=allocate<Particle>(n);
+  cudaStream_t stream;
+  check(cudaStreamCreateWithFlags(&stream,cudaStreamNonBlocking));
+  auto exec=graph(d,stream);
+  Pinned<Particle> incoming(n);
+  std::copy(states.begin(),states.end(),incoming.ptr);
+  Pinned<Counters> count(1);
+  Pinned<Contribution> scored(maxHits);
+  Pinned<Cell> cell(maxHits);
+  Pinned<End> ended(maxEnds);
+  Pinned<ReturnState> transfers(maxReturns);
+  std::size_t available,total;
+  check(cudaMemGetInfo(&available,&total));
+  std::cout<<"rank "<<rank<<" raw_inputs "<<n<<" device_bytes "<<total-available<<std::endl;
+  require(total-available<32000000000ull,"memory limit");
+  ClockSet clock;
+  double source=0;
+  for (auto& p:states) source+=p.kineticMeV+rest(p.id.pdg);
+  std::cout<<std::setprecision(13);
+  U64 hash=0;
+  for (int rep=-1;rep<5;++rep) {
+    auto begin=Clock::now();
+    clock.mark(0,stream);
+    check(cudaMemsetAsync(d.c,0,sizeof(Counters),stream));
+    check(cudaMemcpyAsync(start,incoming.ptr,n*sizeof(Particle),cudaMemcpyHostToDevice,stream));
+    clock.mark(1,stream);
+    seed<<<(n+127)/128,128,0,stream>>>(d,start,n);
+    check(cudaGraphLaunch(exec,stream));
+    clock.mark(2,stream);
+    count.pull(d.c,1,stream);
+    check(cudaStreamSynchronize(stream));
+    auto& c=*count.ptr;
+    std::cout<<"drain "<<rep<<" waves "<<c.iteration<<" small "<<c.small<<" peak "<<c.peak<<" failures "<<c.failed
+             <<" hits "<<c.hit<<" ends "<<c.end<<" back "<<c.back<<std::endl;
+    require(!c.failed && c.end+c.back-c.vacancies==n+c.children,"track closure");
+    output.sort(d,c.hit,stream);
+    clock.mark(3,stream);
+    count.pull(d.c,1,stream);
+    check(cudaStreamSynchronize(stream));
+    require(!c.failed,"score failure");
+    scored.pull(output.rows,c.hit,stream); ended.pull(d.ends,c.end,stream);
+    transfers.pull(d.back,c.back,stream); cell.pull(output.table,c.cell,stream);
+    clock.mark(4,stream);
+    check(cudaStreamSynchronize(stream));
+    double elapsed=ms(begin);
+    double diff=source+c.borrowed-c.returnedMass-c.deposit-c.removed-c.lateEnergy-c.backEnergy;
+    double local=0;
+    std::memcpy(&local,&c.maxError,sizeof local);
+    std::size_t bytes=c.hit*sizeof(Contribution)+c.end*sizeof(End)+c.back*sizeof(ReturnState)+c.cell*sizeof(Cell);
+    std::cout<<"work "<<rep<<" charged "<<c.charged<<" photon "<<c.photon<<" planes "<<c.planes
+             <<" children "<<c.children<<" drop "<<c.dropped<<" late "<<c.late<<" escaped "<<c.escaped
+             <<" nuclear "<<c.nuclear<<" vacancies "<<c.vacancies<<" fallback "<<c.returned<<" cells "<<c.cell
+             <<" initial "<<source<<" deposit "<<c.deposit<<" back_energy "<<c.backEnergy<<" removed "<<c.removed
+             <<" late_energy "<<c.lateEnergy<<" residual "<<diff<<" local "<<local<<std::endl;
+    require(std::abs(diff)<1.e-8*source,"energy not closed");
+    // Timing ends before host-side validation. Each track has one
+    // disposition, vacancies are requests attached to an existing end.
+    if (rep==-1) {
+      std::array<std::unordered_set<U64>,16> ids;
+      for (int k=0;k<c.end;++k) {
+        auto& id=ended.ptr[k].id;
+        require(ids.at(id.event).insert(id.track).second,"duplicate terminal identity");
+      }
+      for (int k=0;k<c.back;++k) {
+        auto& r=transfers.ptr[k];
+        if (r.reason==Transfer::vacancy) continue;
+        auto& id=r.particle.id;
+        require(ids.at(id.event).insert(id.track).second,"duplicate hand-back identity");
+      }
+      for (auto& p:states) require(ids.at(p.id.event).count(p.id.track),"missing root");
+      for (int k=0;k<c.end;++k) {
+        auto& id=ended.ptr[k].id;
+        if (id.track!=id.root) require(ids.at(id.event).count(id.parent),"missing parent");
+      }
+      for (int k=0;k<c.hit;++k) {
+        auto& hit=scored.ptr[k];
+        require(ids.at(hit.particle.event).count(hit.particle.track),"missing hit owner");
+      }
+      long rows=0;
+      for (int k=0;k<c.cell;++k) {
+        auto& b=cell.ptr[k]; rows+=b.count;
+        require(b.first+b.count<=c.hit && sumCell(scored.ptr,b.first,b.first+b.count).energyGeV==b.energyGeV,"cell total");
+      }
+      require(rows==c.hit,"missing hit span");
+    }
+    U64 current=0;
+    for (int k=0;k<c.hit;++k) {
+      auto& h=scored.ptr[k];
+      std::uint32_t bits;
+      std::memcpy(&bits,&h.depositGeV,sizeof(bits));
+      current=(current^h.cell^h.particle.track^h.step^bits)*1099511628211ull;
+    }
+    if (rep<0) hash=current;
+    require(hash==current,"repeat changed hits");
+    std::cout<<"time "<<rep<<" upload "<<clock.between(0,1)<<" transport "<<clock.between(1,2)
+             <<" score "<<clock.between(2,3)<<" download "<<clock.between(3,4)<<" wall "<<elapsed
+             <<" bytes "<<bytes<<" hash "<<hash<<std::endl;
+  }
+}
+}
+int main(int argc,char** argv) {
+  require(argc==5,"loop ASTRA ROOTS ATOMS RANK");
+  odd::run(argv[1],argv[2],argv[3],std::stoi(argv[4]));
+}

@@ -11,7 +11,7 @@ __device__ inline int bucket(const Particle& p,const Geometry& g) {
 }
 template<int Band>
 __device__ inline Outcome transportCharge(Tables& db,const Particle& p) {
-  g5c::Rng stream{unsigned(p.id.event),unsigned(p.id.track),unsigned(p.nextRandomBlock),unsigned(p.step),4,{},0};
+  g5c::Rng stream{unsigned(p.id.event),unsigned(p.id.track),unsigned(p.nextRandomBlock),unsigned(p.step)^unsigned(p.id.track>>32),4,{},0};
   G4HepEmRandomEngine engine(&stream);
   Outcome result=stepWith<Band>(db.model,p,engine,db.nav);
   result.draws=stream.draws;

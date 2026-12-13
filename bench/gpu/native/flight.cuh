@@ -9,7 +9,7 @@ struct Tables {
 };
 struct Stop {
   Vec pos;
-  double time,path;
+  double time,path,last;
   int id,process,steps,direct;
 };
 enum { outsideFlight=0, lateFlight=7, hostFlight=8, brokenFlight=9, bins=10 };
@@ -46,7 +46,7 @@ template<bool Validate,bool FastOnly=false>
 __device__ inline Stop fly(const Tables& db,Ray ray,int* errors) {
   auto rng=stream(ray,0);
   double tau=-log(rng.u());
-  Stop s{ray.pos,ray.time,0,ray.placement,0,0,0};
+  Stop s{ray.pos,ray.time,0,0,ray.placement,0,0,0};
   if (s.id<0) { s.process=hostFlight; return s; }
   int zeros=0;
   for (;;) {
@@ -77,6 +77,7 @@ __device__ inline Stop fly(const Tables& db,Ray ray,int* errors) {
     if (zeros>=4) { s.process=hostFlight; break; }
     s.pos=translate(s.pos,ray.dir,step);
     s.path+=step;
+    s.last=step;
     s.time=ray.time+s.path/exact::light;
     ++s.steps;
     if (!cross) {

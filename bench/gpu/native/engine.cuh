@@ -1,0 +1,299 @@
+#pragma once
+#include "lepton.cuh"
+namespace odd {
+using U64=unsigned long long;
+constexpr int groups=1024, slots=1<<21, maxHits=1<<22, maxEnds=1<<23, maxReturns=1<<21;
+struct Counts {
+  int charged,photon,group[groups];
+};
+struct Counters {
+  Counts n[2];
+  int iteration,failed,hit,end,back,children,dropped,late,nuclear,vacancies,returned,escaped,cell,peak;
+  U64 charged,photon,planes,small,maxError;
+  double deposit,removed,borrowed,returnedMass,lateEnergy,backEnergy;
+};
+struct Start {
+  Particle particle;
+  std::uint32_t zero;
+};
+struct ReturnState {
+  Particle particle;
+  Transfer reason;
+  int shell,atom;
+  double binding;
+};
+struct Queue {
+  Start* charged;
+  Particle* photon;
+  int2* offsets;
+};
+struct Device {
+  Tables db;
+  Counters* c;
+  Queue q[2];
+  Work flights;
+  int* start;
+  int* perm;
+  int* active;
+  Contribution* hits;
+  End* ends;
+  ReturnState* back;
+};
+
+__device__ inline int reserve(int* counter) {
+  unsigned mask=__activemask();
+  int lane=threadIdx.x&31;
+  int leader=__ffs(mask)-1;
+  int base=0;
+  if (leader==lane) base=atomicAdd(counter,__popc(mask));
+  return __shfl_sync(mask,base,leader)+__popc(mask&((1u<<lane)-1));
+}
+__device__ inline void add(double* dest,double value) {
+  if (value!=0.) atomicAdd(dest,value);
+}
+__device__ inline void fail(Counters* c,int bit) { atomicOr(&c->failed,bit); }
+__device__ inline U64 mix(U64 a) {
+  a=(a^(a>>30))*0xbf58476d1ce4e5b9ull;
+  a=(a^(a>>27))*0x94d049bb133111ebull;
+  return a^(a>>31);
+}
+// Event and ancestry, never reservation index, select the next random stream.
+__device__ inline U64 childKey(const Particle& p,int ordinal) {
+  return (1ull<<63) | mix(p.id.track^mix((p.step+1)*4+ordinal+1));
+}
+__device__ inline int kind(const Particle& p,const Geometry& geo) {
+  int medium=geo.nodes[p.placement].couple;
+  int band=p.atRest ? 0 : p.kineticMeV<1 ? 1 : p.kineticMeV<10 ? 2 : p.kineticMeV<100 ? 3 : 4;
+  return medium+32*(int(p.boundary)+2*int(p.id.pdg<0)+4*band);
+}
+__device__ inline void send(Device& d,int which,const Particle& p,unsigned zero=0) {
+  auto& q=d.q[which];
+  auto& n=d.c->n[which];
+  if (p.placement<0 || (!p.atRest && !(p.kineticMeV>0))) { fail(d.c,1); return; }
+  if (p.id.pdg==22) {
+    int k=reserve(&n.photon);
+    if (k>=slots) { fail(d.c,2); return; }
+    q.photon[k]=p;
+  } else {
+    int k=reserve(&n.charged);
+    if (k>=slots) { fail(d.c,4); return; }
+    int g=kind(p,d.db.nav.geo);
+    if (g>=groups) { fail(d.c,8); return; }
+    int ordinal=atomicAdd(n.group+g,1);
+    q.offsets[k]=make_int2(g,ordinal);
+    q.charged[k]={p,zero};
+  }
+}
+__device__ inline void endTrack(Device& d,const Particle& p,int code) {
+  int i=reserve(&d.c->end);
+  if (i>=maxEnds) { fail(d.c,16); return; }
+  d.ends[i]={p.id,p.position,p.timeNs,p.kineticMeV,p.step,code};
+}
+__device__ inline void returnTrack(Device& d,const Particle& p,Transfer why,int atom=0,int shell=0,double binding=0) {
+  int i=reserve(&d.c->back);
+  if (i>=maxReturns) { fail(d.c,32); return; }
+  d.back[i]={p,why,shell,atom,binding};
+  if (why==Transfer::leave) atomicAdd(&d.c->escaped,1);
+  else if (why==Transfer::nuclear) atomicAdd(&d.c->nuclear,1);
+  else if (why==Transfer::vacancy) atomicAdd(&d.c->vacancies,1);
+  else atomicAdd(&d.c->returned,1);
+  add(&d.c->backEnergy,why==Transfer::vacancy ? binding : p.kineticMeV+rest(p.id.pdg));
+}
+__device__ inline void close(Device& d,const Particle& from,Outcome& outcome,unsigned zeros,
+                             Vec pre,int volume) {
+  auto* c=d.c;
+  auto& to=outcome.next;
+  if (outcome.transfer==Transfer::invalid || outcome.transfer==Transfer::locate) { fail(c,64); return; }
+  if (outcome.transfer==Transfer::ambiguous || outcome.transfer==Transfer::muonPair || zeros>=4) {
+    // No proposal was committed. Let Geant4 transport the incoming state.
+    returnTrack(d,(from.id.pdg==22 && outcome.transfer==Transfer::ambiguous) ? to : from,Transfer::ambiguous);
+    return;
+  }
+  if (outcome.transfer==Transfer::vacancy && !d.active[volume]) {
+    outcome.deposit+=outcome.vacancyEnergy;
+    outcome.vacancyEnergy=0;
+    outcome.transfer=Transfer::none;
+  }
+  Balance b=balance(from,outcome);
+  double error=fabs(b.error());
+  if (!isfinite(error+to.timeNs+to.kineticMeV+dot(to.position,to.direction)) ||
+      error>1.e-10*fmax(1.,b.incident) || to.timeNs<from.timeNs || to.step<=from.step ||
+      to.id.track!=from.id.track || outcome.count>2) { fail(c,128); return; }
+  if (error>0.) atomicMax(&c->maxError,static_cast<U64>(__double_as_longlong(error)));
+  add(&c->borrowed,b.borrowed);
+  add(&c->returnedMass,b.returned);
+  add(&c->deposit,b.deposit);
+  if (outcome.dropped>0) {
+    atomicAdd(&c->dropped,1);
+    add(&c->removed,outcome.dropped);
+  }
+  if (outcome.deposit>0) {
+    Contribution hit{};
+    auto status=score(d.db.nav.geo.nodes[volume],{from.id,to.step,pre,to.position,to.timeNs,outcome.deposit},hit);
+    if (status==Score::invalid) fail(c,256);
+    if (status==Score::recorded) {
+      int i=reserve(&c->hit);
+      if (i>=maxHits) { fail(c,512); return; }
+      d.hits[i]=hit;
+    }
+  }
+  int target=1-(c->iteration&1);
+  for (int j=0;j<outcome.count;++j) {
+    const auto& a=outcome.children[j];
+    Particle child{};
+    child.id={from.id.event,childKey(from,j),from.id.track,from.id.root,a.pdg,a.creator};
+    child.placement=volume;
+    child.position=to.position; child.direction=a.direction; child.polarization=a.polarization;
+    child.kineticMeV=a.energy; child.timeNs=to.timeNs; child.weight=from.weight;
+    child.firstScatter=true; child.rangeFactor=0.04;
+    child.atRest=a.pdg==-11 && a.energy==0.;
+    for (auto& x:child.depth) x=-1;
+    for (auto& a:child.cache) a={farAway,0.,-1};
+    atomicAdd(&c->children,1);
+    if (outcome.late) {
+      add(&c->lateEnergy,child.kineticMeV+rest(child.id.pdg));
+      endTrack(d,child,-2);
+    } else send(d,target,child);
+  }
+  if (outcome.transfer==Transfer::vacancy) {
+    returnTrack(d,to,Transfer::vacancy,outcome.atom,outcome.shell,outcome.vacancyEnergy);
+  }
+  if (outcome.terminated || outcome.late) {
+    if (outcome.late) {
+      atomicAdd(&c->late,1);
+      if (!outcome.terminated) add(&c->lateEnergy,to.kineticMeV+rest(to.id.pdg));
+    }
+    endTrack(d,to,outcome.late ? -1 : outcome.process);
+  } else if (outcome.transfer!=Transfer::none) returnTrack(d,to,outcome.transfer);
+  else send(d,target,to,zeros);
+}
+
+__global__ void seed(Device d,const Particle* p,int n) {
+  int i=blockIdx.x*blockDim.x+threadIdx.x;
+  if (i<n) {
+    auto t=p[i];
+    if (t.placement==askHost) t.placement=d.db.nav.geo.locate(t.position,t.direction);
+    if (t.placement<0) returnTrack(d,t,Transfer::locate);
+    else send(d,0,t);
+  }
+}
+
+__global__ void beginWave(Device d) {
+  auto* c=d.c;
+  int j=c->iteration&1;
+  auto& n=c->n[j];
+  auto& target=c->n[1-j];
+  __shared__ int a[groups];
+  int k=threadIdx.x;
+  a[k]=n.group[k];
+  target.group[k]=0;
+  __syncthreads();
+  for (int step=1;step<groups;step*=2) {
+    int prior=k>=step ? a[k-step] : 0;
+    __syncthreads();
+    a[k]+=prior;
+    __syncthreads();
+  }
+  d.start[k]=a[k]-n.group[k];
+  if (k<bins+1) d.flights.sizes[k]=0;
+  if (k==0) {
+    if (a[groups-1]!=n.charged) fail(c,1024);
+    target.charged=0; target.photon=0;
+    c->peak=max(c->peak,n.charged+n.photon);
+    c->charged+=n.charged; c->photon+=n.photon;
+    c->small+=n.charged+n.photon<1024;
+  }
+}
+__global__ void scatter(Device d) {
+  int j=d.c->iteration&1;
+  if (d.c->failed) return;
+  for (int i=blockIdx.x*blockDim.x+threadIdx.x;i<d.c->n[j].charged;i+=blockDim.x*gridDim.x) {
+    auto t=d.q[j].offsets[i];
+    d.perm[d.start[t.x]+t.y]=i;
+  }
+}
+__global__ void charges(Device d) {
+  int j=d.c->iteration&1;
+  if (d.c->failed) return;
+  for (int i=blockIdx.x*blockDim.x+threadIdx.x;i<d.c->n[j].charged;i+=blockDim.x*gridDim.x) {
+    auto& t=d.q[j].charged[d.perm[i]];
+    auto p=t.particle;
+    auto r=transportCharge<-1>(d.db,p);
+    unsigned zeros=(r.geometric==0 && !p.atRest) ? t.zero+1 : 0;
+    close(d,p,r,zeros,p.position,p.placement);
+  }
+}
+
+__device__ inline Ray getRay(const Particle& p) {
+  return {p.position,p.direction,p.timeNs,p.kineticMeV,p.placement,int(p.id.event),
+          int(p.id.track),int(unsigned(p.step)^unsigned(p.id.track>>32))};
+}
+
+template<bool Retry> __global__ void rays(Device d) {
+  int j=d.c->iteration&1;
+  Work w=d.flights;
+  int n=Retry ? w.sizes[bins] : d.c->n[j].photon;
+  if (d.c->failed) return;
+  for (int k=blockIdx.x*blockDim.x+threadIdx.x;k<n;k+=blockDim.x*gridDim.x) {
+    int i=Retry ? w.order[bins*w.pitch+k] : k;
+    auto ray=getRay(d.q[j].photon[i]);
+    enqueue(w,i,fly<false,!Retry>(d.db,ray,nullptr));
+  }
+}
+template<int K> __global__ void collide(Device d) {
+  int j=d.c->iteration&1;
+  auto w=d.flights;
+  if (d.c->failed) return;
+  for (int k=blockIdx.x*blockDim.x+threadIdx.x;k<w.sizes[K];k+=blockDim.x*gridDim.x) {
+    int i=w.order[K*w.pitch+k];
+    auto p=d.q[j].photon[i];
+    auto s=w.stop[i];
+    auto r=finish<K>(d.db.model,getRay(p),s);
+    r.next.id=p.id;
+    r.next.step=p.step+s.steps;
+    r.next.weight=p.weight;
+    r.next.polarization=p.polarization;
+    atomicAdd(&d.c->planes,U64(s.steps-(s.id>=0 && K>0 && K<lateFlight)));
+    Vec pre=translate(s.pos,p.direction,-s.last);
+    close(d,p,r,0,pre,s.id);
+  }
+}
+
+__global__ void nextWave(Device d,cudaGraphConditionalHandle handle) {
+  auto* c=d.c;
+  auto& n=c->n[(++c->iteration)&1];
+  cudaGraphSetConditional(handle, !c->failed && (n.charged || n.photon));
+}
+template<int K=0> void categories(Device d,cudaStream_t stream) {
+  constexpr int blocks=K==2 || K==3 ? 512 : K==1 || K==4 ? 192 : 32;
+  collide<K><<<blocks,128,0,stream>>>(d);
+  if constexpr(K+1<bins) categories<K+1>(d,stream);
+}
+inline cudaGraphExec_t graph(Device d,cudaStream_t stream) {
+  cudaGraph_t g,body;
+  cudaGraphConditionalHandle condition;
+  check(cudaGraphCreate(&g,0));
+  check(cudaGraphConditionalHandleCreate(&condition,g,1,cudaGraphCondAssignDefault));
+  cudaGraphNodeParams params{};
+  params.type=cudaGraphNodeTypeConditional;
+  params.conditional.handle=condition;
+  params.conditional.type=cudaGraphCondTypeWhile;
+  params.conditional.size=1;
+  cudaGraphNode_t node;
+  check(cudaGraphAddNode(&node,g,nullptr,0,&params));
+  body=params.conditional.phGraph_out[0];
+  check(cudaStreamBeginCaptureToGraph(stream,body,nullptr,nullptr,0,cudaStreamCaptureModeGlobal));
+  beginWave<<<1,groups,0,stream>>>(d);
+  scatter<<<512,128,0,stream>>>(d);
+  charges<<<768,128,0,stream>>>(d);
+  rays<false><<<768,128,0,stream>>>(d);
+  rays<true><<<256,128,0,stream>>>(d);
+  categories(d,stream);
+  nextWave<<<1,1,0,stream>>>(d,condition);
+  check(cudaStreamEndCapture(stream,&body));
+  cudaGraphExec_t exec;
+  check(cudaGraphInstantiate(&exec,g,0));
+  check(cudaGraphDestroy(g));
+  return exec;
+}
+}
