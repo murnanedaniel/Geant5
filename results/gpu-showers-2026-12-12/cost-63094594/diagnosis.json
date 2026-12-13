@@ -1,0 +1,74 @@
+{
+  "single": {
+    "checked": 6631267.5,
+    "launches": 4589.375,
+    "kernel_ms": 3034.9009246924998,
+    "exchange_ms": 3696.058978,
+    "small_steps": 452262.5,
+    "small_launches": 3752.375,
+    "small_kernel_ms": 1987.385447875,
+    "small_exchange_ms": 2184.773244375
+  },
+  "paired": {
+    "checked": 6631267.5,
+    "launches": 2423.375,
+    "kernel_ms": 1923.2561687675,
+    "exchange_ms": 2495.22062625,
+    "small_steps": 286430.0,
+    "small_launches": 1751.75,
+    "small_kernel_ms": 1033.6428120575001,
+    "small_exchange_ms": 1132.5604105
+  },
+  "packed": {
+    "checked": 6631267.5,
+    "launches": 50.875,
+    "kernel_ms": 323.553435698125,
+    "exchange_ms": 767.88213275,
+    "small_steps": 0.0,
+    "small_launches": 0.0,
+    "small_kernel_ms": 0.0,
+    "small_exchange_ms": 0.0
+  },
+  "charged": {
+    "checked": 1964872.5,
+    "launches": 15.125,
+    "kernel_ms": 52.2960118055,
+    "exchange_ms": 184.15522537500001,
+    "small_steps": 0.0,
+    "small_launches": 0.0,
+    "small_kernel_ms": 0.0,
+    "small_exchange_ms": 0.0
+  },
+  "photon": {
+    "checked": 4666395.0,
+    "launches": 35.875,
+    "kernel_ms": 96.06126408275,
+    "exchange_ms": 406.99772437499996,
+    "small_steps": 0.0,
+    "small_launches": 0.0,
+    "small_kernel_ms": 0.0,
+    "small_exchange_ms": 0.0
+  },
+  "host": {
+    "kernel_ms": 3082.6532,
+    "exchange_ms": 3800.2895841666673,
+    "wire_ms": 717.6363841666666,
+    "drain_ms": 8242.028598333332,
+    "tail_ms": 2233.7349079166665,
+    "bookkeeping_ms": 2505.3091543749997,
+    "sum_ms": 14.890338875,
+    "dispatch_ms": 1456.7486378333333,
+    "capture_ms": 479.6812219583334,
+    "small_kernel_ms": 2028.1206671791667,
+    "file_ms": 575.3899611666667
+  },
+  "checked_steps_per_pass": 53050140,
+  "charged_ns": 26.615473424102582,
+  "photon_ns": 20.58575497418243,
+  "predicted_charged_ms": 16.663749644175002,
+  "paired_reduction": 0.3662870003038512,
+  "small_fraction": 0.6548436002326384,
+  "host_small_fraction": 0.6579139901884411,
+  "packed_factor": 8.697673002637767,
+  "events": 8
+}

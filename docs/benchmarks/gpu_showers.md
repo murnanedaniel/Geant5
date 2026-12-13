@@ -11,6 +11,74 @@ based on matching this version bit for bit would preserve its behavior without
 establishing agreement with Geant4. I ran no search and selected no variants.
 There is no phase 2b speed claim.
 
+## The gap between charged replay and showers
+
+There is no credible route to 9.3 ms per event with this implementation.
+Even granting advance knowledge of every step and free transfers, the best
+of the packing controls takes **37.1 ms per event** at perfect four-way
+balance. The [cost prediction and protocol](#prediction-for-the-cost-diagnosis)
+were committed in `26162ce6` before the test.
+
+In job 63094594 all returned fields matched the original step results.
+One pass over the eight events checked 53,050,140 inputs. Job 63093236
+reduced three passes, taking the median of each eight-event mean.
+Times are per event on one A100. The paired and packed
+tests use future inputs from a recorded shower.
+
+| Fixed inputs, job 63094594 | Launches per event | Kernels (ms) | Exchange including kernels (ms) |
+| :--- | ---: | ---: | ---: |
+| Original launch order | 4,589 | 3,034.9 | 3,696.1 |
+| Pair events by launch index | 2,423 | 1,923.3 | 2,495.2 |
+| Fill each launch, original particle order | 50.9 | 323.6 | 767.9 |
+| Fill each launch, charged only | 15.1 | 52.3 | 184.2 |
+| Fill each launch, photons only | 35.9 | 96.1 | 407.0 |
+
+Three differences from the charged replay matter.
+
+1. Job 63094594 had 1.965 million charged
+   inputs per event. At the rate in job 63090881 these would take 16.7 ms,
+   with the first surface and placement supplied. The packed charged control
+   took 26.62 ns per input, or 3.14 times the replay cost. It includes live
+   navigation, rate history, hand-back decisions and scoring. The test does
+   not isolate the individual cost of these operations.
+2. Job 63094594 had 4.666 million photon inputs
+   per event counting the internal planes. The packed photon control took
+   20.59 ns per input. Separating species reduced the mixed kernel cost
+   to 148.4 ms in total. The photon control alone exceeded the entire
+   37.2 ms allowance on one A100.
+3. In job 63094594, launches below 1,024 tracks took
+   65.5% of the original kernel time. Pairing events saved 36.6%. Filling
+   each launch even across generations saved much more, but still left
+   8.70 times the allowance in the mixed kernel.
+
+### Host and output costs
+
+The diagnostic in job 63094594 also timed the whole worker over the
+24 warm events. It used the same inputs and counters as job 63093249.
+These are means, so the first five terms can be added.
+
+| Part of the worker clock, job 63094594 | ms per event |
+| :--- | ---: |
+| Kernels | 3,082.7 |
+| Other time in the device call, including transfers and synchronization | 717.6 |
+| Dispatch to Geant4, including callbacks, daughters and host processes | 1,456.7 |
+| Remaining host work in the drain, including storage and compaction | 2,505.3 |
+| Diagnostic capture, averaged over all warm events | 479.7 |
+| Total drain | 8,242.0 |
+| Separate sort and cell sums | 14.9 |
+| Separate binary contribution write and close | 575.4 |
+
+The file clock includes the shared filesystem. Slow writes varied across
+workers. The diagnostic capture also adds memory pressure. Use job 63093249
+for the original drain cost. None of these host terms is needed to reject
+the cost hypothesis. Even the packed charged control already exceeds the
+budget before photons. These measurements apply to this transport and
+navigator. They do not imply a lower bound on all GPU implementations.
+
+The measured cost ends the experiment. The remaining physics comparisons
+document the candidate. Further physics bisection and the experimental speed
+search stop here.
+
 ## Downstream comparison
 
 The [physics gate](physics_gate.md) pairs events by the run, generator file
@@ -733,3 +801,30 @@ Job 63093236 produced `report-63093236/manifest.sha256` with 577 entries.
 Its SHA256 is `52d857bfb06f7172b1d03d29baa7cef6ba1e78c1895b154c80b55bdd8ca7b2e3`.
 Each gate record also includes the paths and hashes of the per-event
 Parquet summaries it actually read.
+
+### Measuring the difference from step A
+
+For the cost test, the production host library in job 63093249 is the control.
+Job 63093236 built a diagnostic host plugin with extra clocks. It uses the
+same CUDA library. Each worker saves the first two events after warm-up
+in host memory, including every device input and result. The replays run
+at the end of the event loop. The extra capture and checking time is
+excluded from the GPU and API clocks.
+
+* Single-event replay preserves all launch boundaries.
+* Paired replay joins launch number one of the two events, then launch
+  number two and so on. It splits any overfull launch at the original
+  capacity. The shorter event can finish before the other.
+* Packed replay drops the launch boundaries. It preserves all inputs and
+  their order, filling the buffer before each call.
+* The last two controls use the same packing rule but take only charged
+  inputs or only photon inputs. The photon count includes walked planes.
+  Both counts include requests for CPU handling.
+
+Every replay compares the state and random counter sent back, including
+interaction and scattering history, step lengths, transfer reason, energy
+balance, daughters and scored hits. It compares floating-point fields by
+bits and ignores unused storage and structure padding. The pairing test
+measures device calls. It omits event coordination, queue construction
+and result sorting. None of the replay modes can stand in for a new
+transport result.
