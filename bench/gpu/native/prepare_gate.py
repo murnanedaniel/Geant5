@@ -31,7 +31,9 @@ for r in range(first,first+8,2):
     root=pool/f'run_{r}'
     info=json.loads((root/'production.json').read_text())
     layout=info['layout']
-    assert layout['threads']==layout['procs']==1 and info['pool']['all_ok']
+    assert layout['threads'] in (1,4) and layout['procs']==1 and info['pool']['all_ok']
+    if layout['threads']==4:
+        assert events==256 and first==1016
     assert layout['seed']==r and layout['events_per_proc']==events and layout['first_event']==0
     hepmc=cache/'input'/f'{r}.hepmc'
     shutil.copyfile(source/hepmc.name,hepmc)

@@ -29,7 +29,9 @@ for run in "${runs[@]}"; do
   (
     d=$cache/g4/run_$run
     w=$pool/run_$run/production/w000
-    inimage python3 "$D/shower/serial.py" "$d/serial.root" "$d/edm4hep.root" "$G5_REF_EVENTS" "$cache/input/$run.hepmc"
+    ordered=()
+    if [[ ${4:-serial} == team ]]; then ordered=(reorder); fi
+    inimage python3 "$D/shower/serial.py" "$d/serial.root" "$d/edm4hep.root" "$G5_REF_EVENTS" "$cache/input/$run.hepmc" "${ordered[@]}"
     cp "$d"/{edm4hep.json,edm4hep.root,.done} "$O/g4/run_$run/"
     ln -s "$w/log.txt" "$d/log.txt"
     inimage python3 bench/window/production_check.py "$d" --json "$O/audit/window-$run.json"
