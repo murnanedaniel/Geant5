@@ -5688,6 +5688,31 @@ archive. On the compute node check the sealed project
 record and current filesystem space and inode availability
 before proceeding. Retain all physics and time predictions.
 
+### Temporary job extractions
+
+To free project inodes, job 63123479 removed 153 temporary
+job trees. It timed out during the next tree. Job 63123910
+rechecked the remaining contents of that tree and completed
+the last nine entries. The two logs account for 162 distinct
+`frozen-<archive hash>-<job>` directories under
+`Geant5_work/gpu/astra/`.
+
+The original manifest selected completed jobs from the ledger.
+The checks compared the extracted files with the archived paths
+and SHA256 hashes, including ownership, permissions and hard
+links. I reconciled the logged removals with the manifest and
+the completed job IDs in the accounting record. The extracted
+trees are absent. All corresponding launchers and archives
+remain in `submitted/`. These checks describe the recorded
+cleanup. They did not exclude concurrent path changes.
+The one-time cleanup tool is no longer part of the driver set.
+
+| Retained record relative to the Astra directory | SHA256 |
+| :--- | :--- |
+| `submitted/extracts-<SHA256>.txt` | `ec5de07755891d5a9d483be3ac41af8ca8f666063491b2cda913b88c14334952` |
+| `p3-extracts-63123479.out` | `364adf9ef5d2e82dfb6a3c22da6b683cc053f9e58e35406810ef5314f3fbc7ea` |
+| `p3-extracts-63123910.out` | `9832b8d35049aadf62d2b2bffd40af9a127d524aa3c002b039fd64f9576b57ce` |
+
 ## Shared launch and local staging results
 
 Job 63121453 compared four launch policies on the worker

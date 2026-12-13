@@ -5,10 +5,12 @@ set -eo pipefail
 A=$(realpath ..)
 W=$(realpath "$A/../..")
 pool=$A/pool-${1:?native pool job}
+[[ ${SLURM_JOB_ID:-} =~ ^[0-9]+$ ]] || exit 2
 O=$A/p3-gate-$SLURM_JOB_ID
+mkdir -m 700 -- "$O"
 D=$PWD/bench/gpu
 cache=$(mktemp -d /tmp/g5gate.XXXXXXXX)
-mkdir -p "$O"/{input,results,summaries,g4,audit} "$cache"/{input,g4}
+mkdir -- "$O"/{input,results,summaries,g4,audit} "$cache"/{input,g4}
 source bench/jobs/env_perlmutter.sh
 unset G5_PRELOAD G5_PLUGIN_PATH G5_WINDOW G5_EVENT_ORDER G5_G4_PREFIX G5_DD4HEP_PREFIX
 export G5_CML_REPO="$W/wp3/cml"
@@ -46,10 +48,19 @@ for pid in "${pids[@]}"; do wait "$pid"; done
     xargs -0 -n1 -P8 sha256sum |sort -k2 > "$O/production.sha256"
   sha256sum "$O/production.sha256"
 )
-bash bench/gate/reference_chain.sh "$cache/g4" "$O/reco" "$O/results" "$O/summaries" "$cache/input" "${runs[@]}"
+# The shared chain uses forced links. Give it only fresh, private run
+# directories and the durable copies above so no link ever needs replacing.
+mkdir -m 700 -- "$O/reco" "$O/reco/runs"
 for run in "${runs[@]}"; do
-  ln -sfn "$O/g4/run_$run/edm4hep.root" "$O/reco/runs/$((run-1000))/edm4hep.root"
+  unit=$((run - ${G5_REF_UNIT_OFFSET:-1000}))
+  dir=$O/reco/runs/$unit
+  mkdir -m 700 -- "$dir"
+  if [[ -e $dir/edm4hep.root || -L $dir/edm4hep.root ]]; then
+    echo "Refusing to replace $dir/edm4hep.root" >&2
+    exit 1
+  fi
 done
+bash bench/gate/reference_chain.sh "$O/g4" "$O/reco" "$O/results" "$O/summaries" "$cache/input" "${runs[@]}"
 mapfile -t ref < "$O/reference.txt"
 rc=0
 "$G5_ANALYSIS_PYTHON" bench/gate/physics_gate.py \

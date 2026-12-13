@@ -12,7 +12,7 @@ PROFILE = '0386e724d918bc1d826ca4a6bd7339aef66ec5f1'
 # Inspect any new driver and its indirect dependencies before admission.
 JOBS = {
     'activity_report', 'affinity', 'balance_build', 'balance_check', 'balance_gpu', 'build',
-    'retire_extracts', 'capacity', 'refill_scale', 'check_reader', 'collect_bank', 'connection', 'coupled', 'photon_link', 'coupled_check', 'delivery512',
+    'capacity', 'refill_scale', 'check_reader', 'collect_bank', 'connection', 'coupled', 'photon_link', 'coupled_check', 'delivery512',
     'draws', 'extended', 'file_stream', 'long_series', 'gang_data', 'gang', 'hardware_series', 'identical', 'live_schedule', 'long', 'long_check',
     'pgo', 'pgo_train', 'long_compare', 'plates', 'primary', 'draw_probe', 'raw_fields', 'readers', 'search', 'search_check',
     'graph_widths', 'track_influence', 'verify_bank', 'receipt_pair', 'full_files', 'full_files_check', 'concurrency', 'forest', 'series_check', 'feedback', 'precision_chain', 'lane_series', 'search_series', 'variance', 'services', 'setup_series', 'whole_audit', 'whole_cpu', 'whole_gpu', 'workers', 'whole_series',
@@ -227,7 +227,7 @@ def freeze(job):
     # These single-node programs already resolve every durable input
     # and result via the absolute work directory. Only their sealed
     # extraction is temporary. Retain the archive and manifest on CFS.
-    local = job in ('retire_extracts.sbatch', 'extended.sbatch', 'file_stream.sbatch','delivery512.sbatch','build.sbatch','check_reader.sbatch')
+    local = job in ('extended.sbatch', 'file_stream.sbatch','delivery512.sbatch','build.sbatch','check_reader.sbatch')
     if local and len(pack)>32*1024*1024:
         raise ValueError('large temporary code extraction')
     where = '/tmp' if local else str(ROOT)
