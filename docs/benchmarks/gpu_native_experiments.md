@@ -2357,3 +2357,16 @@ observed full production clock. Exclude reconstruction, initial
 packing and the cost of any additional reference events. These
 are sensitivity calculations at zero shift and fixed variance.
 They cannot convert an unresolved comparison into a pass.
+
+### Cost accounting for the joined requests
+
+Keep the full event-loop clock for acceptance. For diagnosis,
+compare worker time spent waiting for and running a graph to time
+spent in playback and other work in the drain. The exchange timer
+starts before borrowing the GPU workspace. Report the sum of
+worker intervals divided by event count. These durations overlap
+and are not four-card event times. My prediction is that sharing a
+launch reduces mean exchange time but leaves callback time roughly
+unchanged. Include the complete host work and distinguish shared
+graph executions from requests. Measure the individual-request
+control in the same binary.
