@@ -45,7 +45,11 @@ for rank in range(4):
         assert log.count('G5_RESUME_TRUTH recovered=') == per
         assert not re.search(r'G5_RESUME_TRUTH .*pending=[1-9]', log)
         buses = re.findall(r'G5_NATIVE_DEVICE pci=(\d+)', log)
-        assert len(buses) == 2 and buses[0] == buses[1]
+        lanes=2
+        if (root/'policy').read_text().strip()=='pools':
+            lanes=int(root.name.rsplit('-g',1)[1])
+            assert lanes in (2,3,4)
+        assert len(buses) == lanes and len(set(buses))==1
         devices.add(buses[0])
         for line in log.splitlines():
             if 'G5_LIVE ' not in line:

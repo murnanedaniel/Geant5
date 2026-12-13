@@ -13,6 +13,7 @@ A=/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gpu/astra
 cd "$A/native"
 [[ $1 =~ ^[0-9]+$ ]]
 case "$2" in
+  pools) labels=(g2 g4 g3) ;;
   receipts) labels=(keep digest) ;;
   more) labels=(t32 t40 t48) ;;
   workers) labels=(w24 w16 w32) ;;

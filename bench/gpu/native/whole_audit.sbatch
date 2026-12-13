@@ -65,7 +65,13 @@ PYTHON
       fi
     fi
   fi
-  if [[ -f "$root/policy" && $(cat "$root/policy") =~ ^(pgo|receipts)$ ]]; then
+  if [[ -f "$root/policy" && $(cat "$root/policy") == pools ]]; then
+    sha256sum -c --quiet "$root/device.sha256"
+    sha256sum -c --quiet "$original/device.sha256"
+    sha256sum -c --quiet "$root/early.sha256"
+    python3 -B bench/gpu/native/graph_widths.py "$original" "$root" > "$O/pools.json"
+    cmp "$root/pools.json" "$O/pools.json"
+  elif [[ -f "$root/policy" && $(cat "$root/policy") =~ ^(pgo|receipts)$ ]]; then
     sha256sum -c "$root/device.sha256"
     sha256sum -c "$original/device.sha256"
   elif [[ ! -f "$root/forest" && -f "$root/policy" && $(cat "$root/policy") != fixed ]]; then

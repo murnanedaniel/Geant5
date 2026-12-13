@@ -22,7 +22,7 @@ def collect(root, dest, job, audit):
     for name in ['common.sha256', 'device.sha256', 'order', 'startup', 'target', 'scope', 'policy', 'setup', 'early.sha256', 'network']:
         if (source / name).is_file():
             copy(source / name, dest / job)
-    for evidence in ('setup.json', 'admission.json', 'forest.json'):
+    for evidence in ('pools.json', 'setup.json', 'admission.json', 'forest.json'):
         if (check / evidence).is_file():
             copy(check / evidence, dest / audit)
     if '-' in audit:
@@ -81,6 +81,9 @@ def collect(root, dest, job, audit):
                     assert row['receipts']['events']==128
                     assert row['receipts']['retained']==job.endswith('-keep')
                     assert row['receipts']['bytes']==row['matched']*104
+            if (source/'policy').is_file() and (source/'policy').read_text().strip()=='pools':
+                assert row[engine+'_identical']==128
+                assert read(check/'pools.json')==read(source/'pools.json')
             if gang.exists() or forest:
                 assert row[engine + '_identical'] == 128
             if (source/'target').is_file() and (source/'target').read_text().strip()=='local':

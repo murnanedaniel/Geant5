@@ -29,7 +29,7 @@ if [[ $scope == early ]]; then
 fi
 echo "$scope" > "$O/scope"
 policy=${8:-fixed}
-[[ $policy == receipts || $policy == forest || $policy == forestcheck || $policy == pgo || $policy == fixed || $policy == direct || $policy == recover || $policy == sooner ]]
+[[ $policy == pools || $policy == receipts || $policy == forest || $policy == forestcheck || $policy == pgo || $policy == fixed || $policy == direct || $policy == recover || $policy == sooner ]]
 echo "$policy" > "$O/policy"
 setup=${9:-default}
 writers=${10:-0}
@@ -37,6 +37,7 @@ writers=${10:-0}
 [[ $writers =~ ^(0|1|2|4)$ ]]
 echo "$setup $writers" > "$O/setup"
 case "$policy" in
+  pools) [[ $setup == default && $4 == 63124799-multiservice && $writers == 0 && $scope == early && $per == 128 && $G5_SETUP_LABEL =~ ^g[234]$ ]] || exit 1 ;;
   receipts) [[ $setup == shared && $4 == *-receipts && $writers == 0 && $scope == early && $per == 128 ]] || exit 1 ;;
   forest) [[ $setup == shared && $4 == *-forest && $writers == 0 ]] || exit 1 ;;
   forestcheck) [[ $setup == shadow && $4 == *-forestcheck && $writers == 0 ]] || exit 1 ;;
@@ -166,6 +167,7 @@ for engine in "${engines[@]}"; do
           export G5_RUN_ENV="$G5_RUN_ENV G5_KEEP_AUXILIARY=1"
         fi
         case "$policy" in
+          pools) export G5_RUN_ENV="$G5_RUN_ENV G5_ACTIVE_GRAPHS=${G5_SETUP_LABEL#g}" ;;
           direct) export G5_RUN_ENV="$G5_RUN_ENV G5_STAGEOUT_ROOTS=0" ;;
           recover) export G5_RUN_ENV="$G5_RUN_ENV G5_STAGEOUT_ROOTS=8192 G5_RECOVER_MS=64" ;;
           sooner) export G5_RUN_ENV="$G5_RUN_ENV G5_STAGEOUT_ROOTS=8192 G5_RECOVER_MS=16" ;;

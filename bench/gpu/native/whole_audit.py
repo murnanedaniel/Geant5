@@ -51,7 +51,8 @@ def audit(root, stage, rank, engine, reference, previous=None):
         result['different'] = [e for e, row in digest['events'].items() if row != original['events'][e]]
         assert len(digest['events']) == per
     receipts = (root / 'policy').is_file() and (root / 'policy').read_text().strip()=='receipts'
-    if engine == 'external' and (receipts or any((root / f).exists() for f in ('gang','forest'))):
+    pools=(root/'policy').is_file() and (root/'policy').read_text().strip()=='pools'
+    if engine == 'external' and (receipts or pools or any((root / f).exists() for f in ('gang','forest'))):
         assert previous is not None and previous.name == 'p3-whole-63119977'
         assert per == 128
         baseline = previous / engine / f'w00{rank}' / 'edm4hep.root'
@@ -83,7 +84,9 @@ def audit(root, stage, rank, engine, reference, previous=None):
             prior = previous / engine / f'w00{rank}'
             policy = (root / 'policy').read_text().strip() if (root / 'policy').exists() else 'fixed'
             setup = (root / 'setup').read_text().strip() if (root / 'setup').exists() else ''
-            if policy in ('direct', 'recover', 'sooner', 'pgo', 'forest', 'forestcheck', 'receipts') or setup == 'ordinary 0':
+            if pools:
+                assert previous.name=='p3-whole-63119977' and (stage/'pools.json').is_file()
+            elif policy in ('direct', 'recover', 'sooner', 'pgo', 'forest', 'forestcheck', 'receipts') or setup == 'ordinary 0':
                 a, b = [(d / 'device.sha256').read_text().splitlines() for d in (root, previous)]
                 assert len(a) == len(b) == 3 and a[0] == b[0]
                 assert a[1].split()[0] == b[1].split()[0]
