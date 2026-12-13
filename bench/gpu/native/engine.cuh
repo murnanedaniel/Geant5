@@ -257,7 +257,7 @@ __device__ inline bool close(Device& d,const Particle& from,Outcome& outcome,uns
     atomicAdd(&c->dropped,1);
     add(&e->removed,outcome.dropped);
   }
-  if (outcome.deposit>0) {
+  if (d.hits && outcome.deposit>0) {
     Contribution hit{};
     auto status=score(d.db.nav.geo.nodes[volume],{from.id,to.step,pre,to.position,to.timeNs,outcome.deposit},hit);
     if (status==Score::invalid) fail(c,256);

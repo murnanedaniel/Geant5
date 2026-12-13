@@ -1,0 +1,184 @@
+// One host thread launches and times a fixed bank on either one or four devices.
+#define G5_CLOCK
+#define G5_APPEND
+#define G5_REUSE
+#define G5_STAGE
+#define G5_BUFFER
+#define G5_REGROUP
+#define G5_RESUME
+#define G5_WIDE
+#define G5_EDGE
+#define G5_SWEEP
+#define main sweepDriver
+#include "loop.cu"
+#undef main
+#include <memory>
+namespace odd {
+struct Runner {
+  Device d;
+  Output out;
+  Baseline baseline;
+  Pinned<Particle> input;
+  Pinned<End> ends{maxEnds};
+  Pinned<ReturnState> back{maxReturns};
+  Pinned<Contribution> hits{maxHits};
+  Pinned<Cell> cells{maxHits};
+  Pinned<Counters> stats{1};
+  Particle* start;
+  cudaStream_t stream;
+  cudaGraphExec_t exec[4];
+  ClockSet clock;
+  int rank,part,n;
+  double initial=0;
+  std::array<Counters,4> ref{};
+  std::array<U64,4> hash{};
+  Runner(fs::path root,fs::path atoms,const std::vector<Particle>& p,int id)
+    : input(p.size()),rank(id),n(p.size()) {
+    check(cudaStreamCreateWithFlags(&stream,cudaStreamNonBlocking));
+    d=allocateDevice(root,atoms);
+    d.paused=allocate<Stop>(32768);
+    d.partial=allocate<Energy>(tallySize);
+    start=allocate<Particle>(n);
+    out.init();
+    baseline.init();
+    d.mode=8;
+    d.depth=d.tail=1;
+    exec[0]=graph(d,stream);
+    d.tail=4;
+    d.threshold=131072;
+    d.append=true;
+    d.resume=true;
+    d.planes=true;
+    d.boundaries=allocate<Crossing>(slots);
+    d.db.optical=3;
+    d.search=d.leaf=2;
+    exec[1]=graph(d,stream);
+    d.search=d.leaf=1;
+    exec[2]=graph(d,stream);
+    auto off=d;
+    off.hits=nullptr;
+    exec[3]=graph(off,stream);
+    std::copy(p.begin(),p.end(),input.ptr);
+    for (auto& a:p) initial+=a.kineticMeV+rest(a.id.pdg);
+    std::size_t free,total;
+    check(cudaMemGetInfo(&free,&total));
+    std::cout<<"memory "<<rank<<" "<<total-free<<std::endl;
+    require(total-free<32000000000ull,"device memory");
+  }
+  void select() { check(cudaSetDevice(rank)); }
+  void launch(int block,int mode) {
+    select();
+    part=block;
+    // Use the same event keys on the sequential and parallel clocks.
+    for (int k=0;k<n;++k) input.ptr[k].id.event=(input.ptr[k].id.event%16)+16*part;
+    clock.mark(0,stream);
+    check(cudaMemsetAsync(d.c,0,sizeof(Counters),stream));
+    check(cudaMemsetAsync(d.partial,0,sizeof(Energy)*tallySize,stream));
+    check(cudaMemcpyAsync(start,input.ptr,n*sizeof(Particle),cudaMemcpyHostToDevice,stream));
+    clock.mark(1,stream);
+    seed<<<(n+127)/128,128,0,stream>>>(d,start,n);
+    check(cudaGraphLaunch(exec[mode],stream));
+    reduceEnergy<<<tallySize/128,128,0,stream>>>(d);
+    clock.mark(2,stream);
+    stats.pull(d.c,1,stream);
+  }
+  void deliver() {
+    select();
+    check(cudaStreamSynchronize(stream));
+    auto& c=*stats.ptr;
+    if (c.failed) throw std::runtime_error("queue check "+std::to_string(c.failed));
+    require(c.end+c.back-c.vacancies==n+c.children,"track closure");
+    out.sort(d,c.hit,stream);
+    stats.pull(d.c,1,stream);
+    clock.mark(3,stream);
+    ends.pull(d.ends,c.end,stream);
+    back.pull(d.back,c.back,stream);
+    hits.pull(out.rows,c.hit,stream);
+  }
+  void finish() {
+    select();
+    check(cudaStreamSynchronize(stream));
+    auto& c=*stats.ptr;
+    require(!c.failed,"output check");
+    cells.pull(out.table,c.cell,stream);
+    clock.mark(4,stream);
+    check(cudaStreamSynchronize(stream));
+    require(fabs(initial+c.borrowed-c.returnedMass-c.deposit-c.removed-c.lateEnergy-c.backEnergy)<1.e-8*initial,"energy");
+  }
+  U64 digest() {
+    U64 h=0;
+    for (int i=0;i<stats.ptr->hit;++i) {
+      auto& row=hits.ptr[i];
+      unsigned bits;
+      std::memcpy(&bits,&row.depositGeV,sizeof(bits));
+      h=(h^row.cell^row.particle.track^row.step^bits)*1099511628211ull;
+    }
+    return h;
+  }
+  void verify(int block) {
+    for (int m=0;m<4;++m) {
+      launch(block,m);
+      deliver();
+      finish();
+      const auto& c=*stats.ptr;
+      if (m==3) baseline.ref.hit=baseline.ref.cell=0;
+      baseline.test(m==0,d,c,out);
+      if (m==0) {
+        ref[block]=c;
+        hash[block]=digest();
+      } else if (m!=3) require(hash[block]==digest(),"hit fields");
+      std::cout<<"verified "<<rank<<" "<<block<<" "<<m<<" "<<c.end<<" "<<c.back<<" "<<c.hit<<" "<<hash[block]<<std::endl;
+    }
+  }
+  void report(std::ostream& csv,int width,int mode,int rep) {
+    select();
+    auto& c=*stats.ptr;
+    auto& r=ref[part];
+    require(c.end==r.end && c.back==r.back && c.charged==r.charged && c.photon==r.photon &&
+            c.planes==r.planes && c.hit==(mode==2 ? r.hit : 0) && c.cell==(mode==2 ? r.cell : 0),"work");
+    if (mode==2) require(digest()==hash[part],"repeat changed output");
+    csv<<width<<','<<(mode==2)<<','<<rep<<','<<part<<','<<rank<<','<<c.charged<<','<<c.photon<<','<<c.planes
+       <<','<<c.end<<','<<c.back<<','<<c.hit<<','<<c.cell<<','<<c.iteration<<','<<c.peak;
+    for (int k=0;k<4;++k) csv<<','<<clock.between(k,k+1);
+    csv<<'\n';
+  }
+};
+void scale(fs::path root,fs::path input,fs::path atoms) {
+  auto states=bank(input,0);
+  std::unique_ptr<Runner> gpu[4];
+  std::ofstream csv("partitions.csv"),node("clock.csv");
+  csv<<"cards,hits,rep,part,rank,charged,photon,planes,ends,returns,contributions,cells,waves,peak,upload,compute,sort,download\n";
+  node<<"cards,hits,rep,wall_ms,ms_per_event\n";
+  for (int i=0;i<4;++i) {
+    check(cudaSetDevice(i));
+    gpu[i]=std::make_unique<Runner>(root,atoms,states,i);
+    gpu[i]->verify(i);
+    if (i>0) {
+      gpu[0]->verify(i);
+      require(gpu[0]->hash[i]==gpu[i]->hash[i],"cross-device digest");
+    }
+  }
+  for (int width:{1,4}) for (int mode:{2,3}) for (int rep=-1;rep<5;++rep) {
+    double elapsed=0;
+    for (int first=0;first<4;first+=width) {
+      auto before=Clock::now();
+      for (int i=0;i<width;++i) gpu[i]->launch(first+i,mode);
+      for (int i=0;i<width;++i) gpu[i]->deliver();
+      for (int i=0;i<width;++i) gpu[i]->finish();
+      double batch=ms(before);
+      require(batch<10000,"batch latency");
+      elapsed+=batch;
+      for (int i=0;i<width;++i) gpu[i]->report(csv,width,mode,rep);
+    }
+    node<<std::setprecision(12)<<width<<','<<(mode==2)<<','<<rep<<','<<elapsed<<','<<elapsed/64<<std::endl;
+    std::cout<<"clock "<<width<<" "<<mode<<" "<<rep<<" "<<elapsed/64<<std::endl;
+  }
+  csv.close(); node.close();
+  require(bool(csv) && bool(node),"timing files");
+  for (auto& ptr:gpu) { ptr->select(); ptr.reset(); }
+}
+}
+int main(int argc,char** argv) {
+  require(argc==4,"scale ASTRA BANK ATOMS");
+  odd::scale(argv[1],argv[2],argv[3]);
+}
