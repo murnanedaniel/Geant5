@@ -3142,3 +3142,20 @@ bytes and counters. A malformed later packet can abort after an
 earlier callback. Reject the whole run on any such failure.
 Compare both separate and joint submissions. Keep the full-truth
 suspension control and validate the all-callback path separately.
+
+## Freeing a live GPU workspace before the response arrives
+
+The live graph service can return a compute workspace to its
+queue once the GPU publishes completion counts and the bank of
+output arrays has a separate owner. Hold the bank until the copy
+finishes. The CPU thread retains its own response memory until its
+next flush. Use a shared pinned allocation with a pageable fallback
+and record its use. The modified service retains per-step and total
+energy checks and validates the ownership of every response.
+
+At the concurrency of job 63109514 I expect the asynchronous
+version to take 135 to 150 ms per event. Compare with the same
+executable using the original lease policy. Require identical
+saved collections, contribution bytes, histories and particle
+counts. The caller must still wait for its own response. Another
+worker can use the released compute slot while that caller waits.

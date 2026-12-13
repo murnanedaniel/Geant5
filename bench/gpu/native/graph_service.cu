@@ -101,22 +101,18 @@ struct Service {
     memory=total-free;
 #endif
   }
-  void run(const Particle* incoming,int n,Response& reply) {
-    require(n>0 && n<=slots,"batch size");
-    auto begin=Clock::now();
-    trace.steps=trace.children=0;
+  void launch(const Particle* incoming,int n,Trace& records,cudaEvent_t a,cudaEvent_t b) {
+    records.steps=records.children=0;
 #ifdef G5_DUAL
-    trace.firstEvent=unsigned(incoming[0].id.event);
+    records.firstEvent=unsigned(incoming[0].id.event);
 #endif
 #ifdef G5_INDEX
-    trace.roots=n;
-    check(cudaMemsetAsync(trace.heads,0xff,n*sizeof(int),stream));
+    records.roots=n;
+    check(cudaMemsetAsync(records.heads,0xff,n*sizeof(int),stream));
 #endif
     check(cudaMemsetAsync(d.c,0,sizeof(Counters),stream));
-    check(cudaMemcpyAsync(d.trace,&trace,sizeof(trace),cudaMemcpyHostToDevice,stream));
+    check(cudaMemcpyAsync(d.trace,&records,sizeof(records),cudaMemcpyHostToDevice,stream));
     check(cudaMemcpyAsync(input,incoming,n*sizeof(Particle),cudaMemcpyHostToDevice,stream));
-    cudaEvent_t a,b;
-    check(cudaEventCreate(&a)); check(cudaEventCreate(&b));
     check(cudaEventRecord(a,stream));
     seed<<<(n+127)/128,128,0,stream>>>(d,input,n);
 #ifdef G5_STREAM
@@ -135,6 +131,25 @@ struct Service {
     compact<<<768,128,0,stream>>>(d,selected,reduction);
 #endif
     check(cudaEventRecord(b,stream));
+  }
+  static void validate(const Counters& stats,const Trace& trace,int n) {
+    if (stats.failed) throw std::runtime_error("device audit "+std::to_string(stats.failed));
+    require(stats.end+stats.back-stats.vacancies==n+stats.children,"incomplete graph");
+    require(trace.steps>0 && trace.steps<=maxRecords && trace.children==stats.children,"incomplete trace");
+  }
+  static double energyClosure(const Particle* incoming,int n,const Counters& stats) {
+    double incident=0.;
+    for (int i=0;i<n;++i) incident+=incoming[i].kineticMeV+rest(incoming[i].id.pdg);
+    double residual=incident+stats.borrowed-stats.returnedMass-stats.deposit-stats.removed-stats.lateEnergy-stats.backEnergy;
+    require(fabs(residual)<1.e-8*fmax(1.,incident),"energy closure");
+    return residual;
+  }
+  void run(const Particle* incoming,int n,Response& reply) {
+    require(n>0 && n<=slots,"batch size");
+    auto begin=Clock::now();
+    cudaEvent_t a,b;
+    check(cudaEventCreate(&a)); check(cudaEventCreate(&b));
+    launch(incoming,n,trace,a,b);
 #ifdef G5_EMPTY
     Reduction counts;
 #ifdef G5_DUAL
@@ -147,9 +162,7 @@ struct Service {
     check(cudaMemcpyAsync(&stats,d.c,sizeof(stats),cudaMemcpyDeviceToHost,stream));
     check(cudaMemcpyAsync(&trace,d.trace,sizeof(trace),cudaMemcpyDeviceToHost,stream));
     finishTransfer();
-    if (stats.failed) throw std::runtime_error("device audit "+std::to_string(stats.failed));
-    require(stats.end+stats.back-stats.vacancies==n+stats.children,"incomplete graph");
-    require(trace.steps>0 && trace.steps<=maxRecords && trace.children==stats.children,"incomplete trace");
+    validate(stats,trace,n);
 #ifdef G5_INDEX
     heads.resize(n+trace.children);
     check(cudaMemcpyAsync(heads.data(),trace.heads,heads.size()*sizeof(int),cudaMemcpyDeviceToHost,stream));
@@ -157,10 +170,7 @@ struct Service {
 #ifdef G5_AUDIT
     population.resize(stats.iteration);
     check(cudaMemcpyAsync(population.data(),trace.queue,stats.iteration*sizeof(int),cudaMemcpyDeviceToHost,stream));
-    double incident=0.;
-    for (int i=0;i<n;++i) incident+=incoming[i].kineticMeV+rest(incoming[i].id.pdg);
-    double residual=incident+stats.borrowed-stats.returnedMass-stats.deposit-stats.removed-stats.lateEnergy-stats.backEnergy;
-    require(fabs(residual)<1.e-8*fmax(1.,incident),"energy closure");
+    double residual=energyClosure(incoming,n,stats);
 #endif
 #ifdef G5_READBACK
     scored.resize(stats.hit);

@@ -3,7 +3,13 @@
 #if !defined(G5_INDEX)
 #error "The lease must transfer ownership of every host response array"
 #endif
+#ifdef G5_ASYNC_SERVICE
+#include "async.inc"
+#endif
 struct Pool {
+#ifdef G5_ASYNC_SERVICE
+  AsyncService async;
+#endif
 #ifdef G5_TEAM
   std::array<Service,1> slot;
 #elif defined(G5_BIG_STREAM)
@@ -22,6 +28,9 @@ struct Pool {
       root=base;
       activation=active;
       for (auto& runner:slot) runner.open(base,active);
+#ifdef G5_ASYNC_SERVICE
+      async.open(slot);
+#endif
       for (int i=0;i<int(slot.size());++i) idle.push_back(i);
     });
     require(root==base && activation==active,"different physics in one device pool");
@@ -46,6 +55,9 @@ Pool pool;
 #include "dual.inc"
 #else
 struct Client {
+#ifdef G5_ASYNC_SERVICE
+  AsyncRecords response;
+#endif
   std::vector<Packet> steps;
   std::vector<Birth> births;
   std::vector<int> heads;
@@ -67,6 +79,12 @@ struct Client {
     heads.swap(worker.heads);
   }
   void run(const Particle* p,int n,Response& r) {
+#ifdef G5_ASYNC_SERVICE
+    if (pool.async.enabled) {
+      pool.async.run(p,n,r,response);
+      return;
+    }
+#endif
     auto arrival=Clock::now();
     int id=pool.borrow();
     auto& worker=pool.slot[id];
