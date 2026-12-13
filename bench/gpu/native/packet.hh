@@ -12,6 +12,9 @@ struct Packet {
   int atom,shell;
 #ifdef G5_INDEX
   int next;
+#ifdef G5_READBACK
+  int hit=-1;
+#endif
 #endif
   double binding;
   Transfer transfer;
@@ -41,6 +44,9 @@ struct Response {
   double removed,borrowed,restToMatter,residual;
   const int* population;
   std::uint64_t memory;
+#ifdef G5_READBACK
+  const Contribution* scored;
+#endif
 #endif
 #endif
 };

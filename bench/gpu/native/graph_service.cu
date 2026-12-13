@@ -16,6 +16,9 @@ struct Service {
   Particle* input=nullptr;
   cudaStream_t stream{};
   cudaGraphExec_t exec{};
+#ifdef G5_READBACK
+  std::vector<Contribution> scored;
+#endif
   std::vector<Packet> steps;
   std::vector<Birth> births;
 #ifdef G5_INDEX
@@ -121,6 +124,11 @@ struct Service {
     double residual=incident+stats.borrowed-stats.returnedMass-stats.deposit-stats.removed-stats.lateEnergy-stats.backEnergy;
     require(fabs(residual)<1.e-8*fmax(1.,incident),"energy closure");
 #endif
+#ifdef G5_READBACK
+    scored.resize(stats.hit);
+    if (stats.hit)
+      check(cudaMemcpyAsync(scored.data(),d.hits,stats.hit*sizeof(Contribution),cudaMemcpyDeviceToHost,stream));
+#endif
     const Packet* packed=trace.step;
 #ifdef G5_EMPTY
     require(counts.saved+counts.omitted==trace.steps,"callback partition");
@@ -150,6 +158,10 @@ struct Service {
 #ifdef G5_AUDIT
     reply.population=population.data();
     reply.memory=memory;
+#ifdef G5_READBACK
+    reply.scored=scored.data();
+    reply.received+=scored.size()*sizeof(Contribution);
+#endif
     reply.dropped=stats.dropped;
     reply.removed=stats.removed;
     reply.borrowed=stats.borrowed;

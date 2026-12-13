@@ -75,6 +75,21 @@ void play(Worker& w,Pending source,std::uint64_t key) {
     step.atom=r.atom; step.shell=r.shell; step.deposit=r.deposit;
     auto status=score(w.nodes.at(r.before),{to.id,to.step,r.pre,r.end,r.time,r.deposit},f.hit);
     f.score=status;
+#ifdef G5_READBACK
+    if ((r.hit>=0)!=(status==Score::recorded)) fail("device score selection");
+    if (r.hit>=0) {
+      if (r.hit>=batch.hits || w.read[r.hit]++) fail("device score index");
+      const auto& h=batch.scored[r.hit];
+      if (h.particle.event!=to.id.event || h.particle.track!=r.key || h.particle.pdg!=to.id.pdg ||
+          h.step!=r.step || h.cell!=f.hit.cell || h.collection!=f.hit.collection ||
+          h.timeNs!=f.hit.timeNs || h.depositGeV!=f.hit.depositGeV ||
+          std::memcmp(h.center,f.hit.center,sizeof(h.center))) fail("device score record");
+      f.hit=h;
+      f.hit.particle=to.id;
+      --w.unread;
+      ++w.stats.matchedHits;
+    }
+#endif
     if (to.id.pdg==22) {
       ++w.stats.photons;
       w.stats.planes+=to.step-current.step-1;
@@ -138,6 +153,10 @@ void nativeDrain(Worker& w) {
 #ifdef G5_INDEX
   if (b.roots!=int(w.pending.size())) fail("missing graph root");
   w.remaining=b.count;
+#ifdef G5_READBACK
+  w.read.assign(b.hits,0);
+  w.unread=b.hits;
+#endif
 #ifdef G5_EMPTY
   w.empty=b.compact.tracks;
   w.stats.charged+=b.compact.charged;

@@ -74,6 +74,9 @@ G4EventManager* manager() { return G4EventManager::GetEventManager(); }
 struct Summary {
   int event=-1;
   double dispatchMs{},captureMs{},smallKernel{};
+#ifdef G5_READBACK
+  long matchedHits{};
+#endif
   std::uint32_t key{};
   long resumed{},returned{},cells{},nonzeroRest{},protectedLate{},interrupted{};
   double cellEnergy{},borrowed{},restToMatter{};
@@ -92,6 +95,9 @@ struct Summary {
   void save() {
     if (event<0) return;
 #ifdef G5_AUDIT
+#ifdef G5_READBACK
+    std::printf("G5_MATCHED event=%d hits=%ld\n",event,matchedHits);
+#endif
     std::printf("G5_PARTIAL event=%d flights=%ld\n",event,interrupted);
 #endif
 #ifdef G5_EMPTY
@@ -155,6 +161,10 @@ struct Worker {
   struct HistoryStart { std::uint64_t key; int head; };
   std::unordered_map<G4Track*,HistoryStart> child;
   int remaining=0;
+#ifdef G5_READBACK
+  std::vector<unsigned char> read;
+  int unread=0;
+#endif
 #ifdef G5_EMPTY
   int empty=0;
 #endif
@@ -169,6 +179,9 @@ struct Worker {
 #ifdef G5_INDEX
 #ifdef G5_EMPTY
     if (empty) fail("unconsumed empty histories");
+#endif
+#ifdef G5_READBACK
+    if (unread) fail("unmatched GPU contributions");
 #endif
     if (remaining || !child.empty()) fail("unsettled device records");
 #else
@@ -642,6 +655,11 @@ void dispatch(Worker& w,TrackTape& tape) {
             (status!=frame.score || (status==Score::recorded && frame.hit.cell!=hit.cell)))
           fail("host and device scoring disagree");
         if (status==Score::recorded) {
+#ifdef G5_READBACK
+          // A host nuclear interaction can make an additional deposit.
+          // Otherwise retain the exact device record with the host ID.
+          if (step.GetTotalEnergyDeposit()==result.deposit) hit=frame.hit;
+#endif
           w.stats.contributions.push_back(hit);
           ++w.stats.recorded;
         }

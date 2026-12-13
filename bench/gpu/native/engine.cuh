@@ -268,6 +268,9 @@ __device__ inline bool close(Device& d,const Particle& from,Outcome& outcome,uns
       int i=reserve(&c->hit);
       if (i>=maxHits) { fail(c,512); return false; }
       d.hits[i]=hit;
+#ifdef G5_READBACK
+      d.trace->step[to.link].hit=i;
+#endif
     }
   }
   int target=1-(c->iteration&1);
