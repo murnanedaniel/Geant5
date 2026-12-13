@@ -11,7 +11,7 @@ set -eo pipefail
 umask 007
 A=/global/cfs/cdirs/m4958/usr/danieltm/Geant5_work/gpu/astra
 cd "$A/native"
-O=$A/p3-edm-$SLURM_JOB_ID
+O=$A/p3-edm-$SLURM_JOB_ID${G5_VERIFY_LABEL:+/$G5_VERIFY_LABEL}
 mkdir "$O"
 source bench/jobs/env_perlmutter.sh
 unset G5_PLUGIN_PATH G5_PRELOAD G5_STEERING_ARGS G5_RUN_ENV G5_G4_PREFIX G5_DD4HEP_PREFIX
