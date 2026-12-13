@@ -1092,3 +1092,37 @@ interaction and no predicted muon-pair rate for this physics list.
 Use the dispersions across events. The sum of the Bernoulli
 variances is a separate conditional diagnostic. These are development
 records and cannot count toward the independent gate.
+
+Job 63106469 evaluated all 11,167,829 recorded interactions. None
+had an observed outcome assigned zero probability. The table uses
+the Geant4 count as denominator and the dispersion of paired event
+differences for the half-width. The muon-pair expectation was zero.
+
+| Job 63106469 | Geant4 count | Candidate expectation | Difference (%) | Two standard errors (%) |
+| :--- | ---: | ---: | ---: | ---: |
+| Rayleigh | 577,717 | 577,696.5 | −0.0036 | 0.1804 |
+| Photoelectric | 4,232,009 | 4,230,914.6 | −0.0259 | 0.0533 |
+| Compton | 5,923,413 | 5,924,662.8 | +0.0211 | 0.0300 |
+| Pair production | 432,562 | 432,412.7 | −0.0345 | 0.1614 |
+| Photonuclear | 2,128 | 2,142.4 | +0.6767 | 4.6357 |
+
+This checks relative process rates at the recorded interactions.
+It does not test outgoing spectra or shower propagation.
+
+## Sharing GPU workspaces
+
+Allocate four GPU workspaces per process. Give a CPU worker exclusive
+use of one during transport and return it to the pool when the
+download is complete. The worker retains its own packet and daughter
+vectors until Geant4 finishes the callbacks. This permits more CPU
+workers without multiplying the GPU allocation by the number of
+threads. Keep the limit of 32 GB per card.
+
+Try four and sixteen threads per A100 using the patched DD4hep
+configuration and identical event assignments. Compare all output
+fields to the unpooled control. I predict at least a factor of
+two in full event-loop throughput at sixteen threads relative to
+four, and no event changes. The higher concurrency has only 24
+events per process and a substantial fill cost. Report the complete
+interval and the distribution across workers. Keep the comparison
+to Celeritas at matched concurrency separate.
