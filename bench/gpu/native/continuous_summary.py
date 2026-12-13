@@ -16,7 +16,8 @@ def calculate(folder):
     def key(row):
         return tuple(int(row[x]) for x in ('hits','passes','rep'))
     assert len(groups)==18 and {key(g) for g in groups}=={(x,y,j) for x,y in cases for j in range(-1,5)}
-    assert len(banks)==6*8*11
+    units=1 if folder.name=='resident' else 2
+    assert len(banks)==6*4*units*11
     identifiers={}
     scored={}
     results={}
@@ -27,15 +28,15 @@ def calculate(folder):
             k=(hits,passes,j)
             g,=[g for g in groups if key(g)==k]
             times=[r for r in banks if key(r)==k]
-            assert len(times)==8*passes
-            assert {(int(r['rank']),int(r['index'])) for r in times}=={(i,t) for i in range(4) for t in range(2*passes)}
+            assert len(times)==4*units*passes
+            assert {(int(r['rank']),int(r['index'])) for r in times}=={(i,t) for i in range(4) for t in range(units*passes)}
             ms=float(g['ms_per_event'])
             assert abs(ms*128*passes-float(g['wall_ms']))<1.e-6
             if j>=0:
                 warmed.append(ms)
             for r in times:
                 assert int(r['part'])==int(r['index'])%2
-                bank=int(r['rank'])*2+int(r['part'])
+                bank=int(r['rank'])*units+int(r['part'])%units
                 tracks=tuple(int(r[q]) for q in ['ends','returns','births'])
                 assert min(tracks)>0 and identifiers.setdefault(bank,tracks)==tracks
                 output=tuple(int(r[q]) for q in ['records','cells','hash'])
@@ -50,7 +51,7 @@ def calculate(folder):
                     latency.append(elapsed)
         results[f'hits{hits}_passes{passes}']=dict(median=statistics.median(warmed),low=min(warmed),high=max(warmed),
                                                     max_latency=max(latency),median_latency=statistics.median(latency))
-    assert len(identifiers)==len(scored)==8
+    assert len(identifiers)==len(scored)==4*units
     assert sum(end+back-born for end,back,born in identifiers.values())==5181324
     results['contributions']=sum(x[0] for x in scored.values())
     results['cells']=sum(x[1] for x in scored.values())
