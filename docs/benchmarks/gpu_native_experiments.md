@@ -3890,3 +3890,35 @@ step and targeted reader. I predict the fastest will take
 between 98 and 110 ms/event on this short set. Discard any
 variant changing a single contribution, collection, histogram
 or work count.
+
+## Full golden event on CPU and GPU nodes
+
+Start at the HepMC files of job 63113690, with the first 128
+events per file and the run numbers as seeds. Do not inject a
+calorimeter bank. Include hadronic transport, tracking, all
+detectors, hand-back, truth, readout and event writing. Report
+two time intervals. The event loop starts at the earliest
+worker and ends with the last event on the node. The outer
+clock starts before launching all four images and runs through
+the last process exit. Both include the saved event files.
+Neither includes the subsequent file audits or reconstruction.
+
+Compare the production CPU stack on 128 physical cores against
+a GPU node with 64 physical cores and four A100s. Start with
+32 workers per process on each node and measure native and
+Celeritas on the same GPU allocation. Reverse the GPU order
+and vary concurrency if the clocks warrant it. Celeritas uses
+its measured offload configuration, including the standard RZ
+field map, subject to the limitations on the main page.
+
+| Predicted node ms per complete event | Loop | Launch through exit |
+| :--- | ---: | ---: |
+| CPU | 95 to 150 | 190 to 400 |
+| Native GPU | 115 to 190 | 235 to 510 |
+| Celeritas | 100 to 180 | 220 to 490 |
+
+Require the same input and production library digests, complete
+worker sets and headers, active cuts and window, and the native
+contribution and truth checks. Compare the CPU output to the
+saved CPU replay from job 63112873. Keep these development
+inputs separate from the independent gate.

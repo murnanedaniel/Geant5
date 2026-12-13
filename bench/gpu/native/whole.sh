@@ -1,0 +1,78 @@
+#!/bin/bash
+# Start from HepMC for all arms. The elapsed interval spans all four processes.
+set -eo pipefail
+A=$(realpath ..)
+W=$(realpath "$A/../..")
+N=$PWD/bench/gpu/native
+O=$A/p3-whole-$SLURM_JOB_ID
+T=/pscratch/sd/d/danieltm/geant5_wp2/retrain
+src=/pscratch/sd/d/danieltm/geant5_gate/ref/input
+lib=$W/wp5/install
+cuda=/opt/nvidia/hpc_sdk/Linux_x86_64/25.5
+mkdir "$O"
+source bench/jobs/env_perlmutter.sh
+unset G5_PLUGIN_PATH G5_PRELOAD G5_STEERING_ARGS G5_RUN_ENV G5_G4_PREFIX G5_DD4HEP_PREFIX G5_RUN_ARGS
+export G5_WORK=$W G5_SCRATCH=$O G5_NO_G4DATA=1 G5_EXTRA_MOUNTS="$src:$T"
+order=$1 threads=$2 per=$3
+[[ $per == 128 || $per == 256 ]]
+case "$order" in
+  stock) engines=(stock); [[ $threads == 32 || $threads == 42 || $threads == 64 ]] ;;
+  first|second)
+    [[ $threads == 16 || $threads == 24 || $threads == 32 ]]
+    native=$A/link-${4:?reader}/lib
+    engines=(native external)
+    if [[ $order == second ]]; then engines=(external native); fi
+    export G5_RUN_ARGS=--gpu G5_EXTRA_MOUNTS="$G5_EXTRA_MOUNTS:/opt/nvidia/hpc_sdk"
+    nvidia-smi -L
+    python3 -B "$N/require_angle.py" "$A" 63107284
+    (cd "$A/geo-63109035" && sha256sum -c range.sha256)
+    sha256sum "$lib/celeritas_gn/lib/libCelerPhysics.so" "$native"/*.so > "$O/device.sha256" ;;
+  *) exit 1 ;;
+esac
+source bench/jobs/node_setup.sh
+mkdir -p /tmp/g5install
+for t in pgo3 pgo3-mt; do tar xf "$T/build3/$t.tar" -C /tmp/g5install; done
+export G5_G4DATA=$W/wp0/cache/g4data G5_G4_PREFIX=/tmp/g5install/bo-pgo3-g4 G5_DD4HEP_PREFIX=/tmp/g5install/bo-pgo3-dd4hepmt
+tbb=/spack/opt/spack/linux-x86_64/intel-tbb-2022.0.0-fpdkl46bwtbjeid2hcyxy6w67fwbo6az/lib/libtbbmalloc_proxy.so.2
+export G5_PRELOAD="$(ls "$G5_G4_PREFIX"/lib/libG4*.so |paste -sd:):$tbb"
+original=$T/plugins3/profile
+sha256sum "$src"/{1032,1034,1036,1038}.hepmc "$original/libGeant5Bench.so" \
+  "$G5_DD4HEP_PREFIX"/lib/{libDDCore,libDDG4}.so "$G5_G4_PREFIX"/lib/libG4*.so > "$O/common.sha256"
+echo "$G5_GIT_COMMIT" > "$O/version"
+printf '%s\n' "${engines[@]}" > "$O/order"
+rc=0
+for engine in "${engines[@]}"; do
+  mkdir "$O/$engine"
+  pids=()
+  date +%s%N > "$O/$engine/start"
+  for i in 0 1 2 3; do
+    (
+      dir=$O/$engine/w00$i
+      mkdir "$dir"
+      cd "$dir"
+      run=$((1032+2*i))
+      export G5_PLUGIN_PATH=$original
+      flags=(--electron-manager lean --slab-walk both --zero-field on --constant-field on)
+      if [[ $engine == native ]]; then
+        export G5_PLUGIN_PATH=$native
+        export G5_RUN_ENV="CUDA_VISIBLE_DEVICES=$i CUDA_CACHE_PATH=$O/cache G5_SHOWER_SEED=$run G5_NATIVE_ROOT=$A G5_ATOMIC=$A/geo-63102599/geometry.bin.active G5_SHOWER_LIBRARY=$native/libG5Transport.so G5_SHOWER_GEOMETRY=$A/geo-63090933/geometry.bin G5_GRAPH_FOUR=1 G5_ASYNC_SERVICE=1 G5_ASYNC_LOG=1 G5_CALO_TRUTH=all"
+      elif [[ $engine == external ]]; then
+        export G5_PLUGIN_PATH=$lib/celeritas_gn/lib:$lib/vecgeom2/lib:$cuda/cuda/12.9/lib64:$cuda/math_libs/12.9/lib64:$original
+        export G5_RUN_ENV="CUDA_VISIBLE_DEVICES=$i CUDA_CACHE_PATH=$O/cache G5_CELER_GDML=0 G5_CELER_LATE_LIMIT=25.5 CELER_LOG=info CELER_LOG_LOCAL=warning"
+        flags=(--celeritas --celer-max-tracks 262144 --celer-init-capacity 4194304
+               --celer-field-map "$W/wp5/cache/odd_solenoid_rz.covfie")
+      fi
+      inimage python3 "$G5_REPO_DIR/stack/ddsim_golden.py" --input "$src/$run.hepmc" --output "$PWD/edm4hep.root" \
+        --bench-json "$PWD/bench.json" --events "$per" --threads "$threads" --seed "$run" --ui /run/eventModulo~1 \
+        --late-limit 25.5 --late-finish hit --readout-window 25 \
+        --em-settings deep_eb=0.3,deep_ee=0.3,deep_hb=0.3,deep_he=0.3 "${flags[@]}"
+    ) > "$O/$engine/w$i.log" 2>&1 &
+    pids+=($!)
+  done
+  failed=0
+  for pid in "${pids[@]}"; do wait "$pid" || failed=1; done
+  date +%s%N > "$O/$engine/end"
+  if ((failed)); then rc=1; continue; fi
+  python3 -B "$N/whole.py" "$O" "$engine" "$threads" "$per" || rc=1
+done
+exit "$rc"
