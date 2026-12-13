@@ -79,3 +79,35 @@ output checks and reconstruction. This is a budget scenario, subject
 to the shared ledger and the 55 node-hour hold. If the screen misses,
 report the limiting rows and costs. Keep development data out of the
 decision and retain the original verdict.
+
+## CPU order control
+
+Job 63112873 ran the stock CPU simulation and reconstructed two
+permutations of the same saved events. Both permutations preserved
+all 37 collections event by event. The comparison used the first 256
+generator events in each of runs 1032, 1034, 1036 and 1038 from the
+official drop reference. The comparison key includes the generator
+file hash prefix, run and generator position.
+
+| Job 63112873, out of 1,024 | Generator order | Restored positions where possible |
+| :--- | ---: | ---: |
+| Events displaced from their archived file position | 995 | 24 |
+| Events with a different stored particle count | 481 | 481 |
+| Events with changed tracker simulation hit summaries | 0 | 0 |
+| Events with changed reconstructed track summaries | 995 | 24 |
+| Events with changed particle flow summaries | 995 | 24 |
+
+With 1,000 positions restored in job 63112873, all summary
+columns there matched bitwise except for the particle count in
+466 events. Neither arm reproduced the complete reference. The
+24 displaced events had archived positions outside the prefix.
+The file order matters for the digitizer seeds. A full run
+could restore all positions using only event identifiers.
+
+The archived reference also applied the offline particle rule
+after transport. Job 63112873 used the inline window. I predict
+the original offline counter applied to those already windowed
+events will remove at least 90% of the 481 disagreements. Compare
+by generator identity and record removals and reattachments.
+This diagnostic writes no replacement events and changes no rule.
+Even a match of counts would leave individual links to check.
