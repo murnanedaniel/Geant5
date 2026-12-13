@@ -19,7 +19,7 @@ def collect(root, dest, job, audit):
     assert order in [['stock'], ['native', 'external'], ['external', 'native']]
     manifest = check / 'large.sha256'
     copy(manifest, dest / audit)
-    for name in ['common.sha256', 'device.sha256', 'order', 'startup', 'target']:
+    for name in ['common.sha256', 'device.sha256', 'order', 'startup', 'target', 'scope']:
         if (source / name).is_file():
             copy(source / name, dest / job)
     for engine in order:

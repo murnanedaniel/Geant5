@@ -20,6 +20,9 @@ echo "$startup" > "$O/startup"
 target=${6:-shared}
 [[ $target == shared || $target == local ]]
 echo "$target" > "$O/target"
+scope=${7:-default}
+[[ $scope == default || $scope == calorimeters ]]
+echo "$scope" > "$O/scope"
 if [[ $target == local ]]; then
   [[ $per == 128 ]] || exit 1
   local_dir=$(mktemp -d /tmp/g5-event-output.XXXXXXXX)
@@ -84,7 +87,13 @@ for engine in "${engines[@]}"; do
         export G5_RUN_ENV="CUDA_VISIBLE_DEVICES=$i CUDA_CACHE_PATH=$O/cache G5_CELER_GDML=0 G5_CELER_LATE_LIMIT=25.5 CELER_LOG=info CELER_LOG_LOCAL=warning"
         flags=(--celeritas --celer-max-tracks 262144 --celer-init-capacity 4194304
                --celer-field-map "$W/wp5/cache/odd_solenoid_rz.covfie")
+        if [[ $scope == calorimeters ]]; then
+          for region in ECalBarrelRegion ECalEndcapRegion HCalBarrelRegion HCalEndcapRegion G5AbsorberECal G5AbsorberHCal; do
+            flags+=(--celer-region "$region")
+          done
+        fi
       fi
+      printf '%s\n' "${flags[@]}" > "$dir/engine-options.txt"
       driver=("$G5_REPO_DIR/stack/ddsim_golden.py")
       if [[ $engine == native && $startup == overlap ]]; then
         driver=("$N/start_service.py" "${driver[@]}")

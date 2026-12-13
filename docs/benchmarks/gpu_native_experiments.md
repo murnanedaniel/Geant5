@@ -4228,3 +4228,22 @@ another. Join all workers first, create the graphs serially,
 then launch the parallel preflights. Apply the same separation
 to the optional column layouts. The task and forecast remain
 the same. No timing is accepted from job 63118292.
+
+## Restrict the comparison engine to calorimeter regions
+
+The Celeritas arm of job 63117887 had 4,732,988 tracker
+and muon hits. The native arm had 3,291,451. Test the same
+linked Celeritas build in its region mode with the four
+calorimeter regions and both absorber regions of the
+official electron drop. Preserve the field map, time window,
+truth handling, all startup checks and the native reader.
+Use Geant4 outside the selected regions. Record the engine
+arguments and require a successful region setup, complete hit
+files and all CPU readout checks.
+
+I predict more than 150 ms per full event in the Celeritas
+loop on these 512 events, or an initialization refusal if
+the new absorber regions are unavailable when the fast
+simulation manager is installed. A refused configuration
+has no score. This control supplements the default comparator
+and cannot qualify either engine.
