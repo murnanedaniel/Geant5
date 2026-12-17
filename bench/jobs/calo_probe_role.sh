@@ -12,8 +12,31 @@
 # Output goes to G5_PROBE_OUT and is removed after the checks; on a failed check it is kept and the job stops.
 #   calo_probe_role.sh <result dir>   (a role of bench/jobs/wp8_job.sh)   G5_DRYRUN=1: input checks and two container starts (event ids, imports)
 # Without G5_DRYRUN the job first runs the dry pass on the compute node (into <result dir>/dry) and stops if it fails.
+# Time: job 63069361 (2,000 events, G5_PROBE_REF set) needed 17.5 min from the role's start: dry pass 0.5, positions 3.1,
+# calo_cells 2.0, truth/particles 2.8, calo_clusters 6.1, precision 3.0. Step 1 adds 2 min (job 63068247). The role
+# refuses to start with less than G5_PROBE_NEED minutes left (default 22 with G5_PROBE_REF, 24 without, about 25% over
+# the measured time); submit with -t 00:24:00 or 00:26:00 to allow for the wrapper's setup.
 set -o pipefail
 res="${1:?result dir}"; mkdir -p "$res"; dry=""; [ "${G5_DRYRUN:-0}" != 1 ] || dry=1
+if [ -z "$dry" ] && [ -n "${SLURM_JOB_ID:-}" ]; then
+    need="${G5_PROBE_NEED:-$([ -n "${G5_PROBE_REF:-}" ] && echo 22 || echo 24)}"
+    left="$(squeue -h -j "$SLURM_JOB_ID" -o %L)" || { echo "squeue failed for job $SLURM_JOB_ID"; exit 1; }
+    python3 - "$left" "$need" <<'P' || { echo "time left '$left', below the $need min this probe needs or not readable; resubmit with a longer -t"; exit 1; }
+import math, re, sys
+t, need = sys.argv[1].strip(), float(sys.argv[2])
+if not math.isfinite(need) or need <= 0:
+    sys.exit("G5_PROBE_NEED must be a positive number of minutes")
+if t == "UNLIMITED":
+    sys.exit(0)
+m = re.fullmatch(r"(?:(\d+)-)?(?:(\d+):)?(?:(\d+):)?(\d+)", t)
+if not m:
+    sys.exit("time left not readable: %r" % t)
+d, a, b, sec = m.groups()
+h, mi = (int(a), int(b)) if b is not None else (0, int(a or 0))
+mins = (int(d or 0) * 24 + h) * 60 + mi + int(sec) / 60
+print("time left %.1f min, needed %g" % (mins, need)); sys.exit(mins < need)
+P
+fi
 if [ -z "$dry" ]; then
     G5_DRYRUN=1 timeout 300 bash "${BASH_SOURCE[0]}" "$res/dry" > "$res/dry.log" 2>&1 || { echo "dry pass failed:"; tail -20 "$res/dry.log"; exit 1; }
     echo "dry pass ok: $(tail -1 "$res/dry.log")"
